@@ -1,0 +1,72 @@
+[
+    {
+        "date": "2026-05-26",
+        "goal": "Fat Loss",
+        "total_calories": 320,
+        "total_minutes": 35,
+        "workout": [
+            {
+                "exercise": "Jumping Jacks",
+                "duration": 60,
+                "calories": 20
+            },
+            {
+                "exercise": "Pushups",
+                "duration": 45,
+                "calories": 25
+            },
+            {
+                "exercise": "Squats",
+                "duration": 60,
+                "calories": 30
+            }
+        ]
+    },
+    {
+        "date": "2026-05-25",
+        "goal": "Muscle Gain",
+        "total_calories": 450,
+        "total_minutes": 50,
+        "workout": [
+            {
+                "exercise": "Bench Press",
+                "duration": 90,
+                "calories": 40
+            },
+            {
+                "exercise": "Deadlift",
+                "duration": 120,
+                "calories": 60
+            }
+        ]
+    },
+    {
+        "workout": [
+            {
+                "name": "Jumping Jacks",
+                "time": 30,
+                "cal": 20,
+                "rest": 30
+            },
+            {
+                "name": "Push Ups",
+                "time": 30,
+                "cal": 25,
+                "rest": 30
+            },
+            {
+                "name": "Squats",
+                "time": 40,
+                "cal": 30,
+                "rest": 30
+            },
+            {
+                "name": "Plank",
+                "time": 30,
+                "cal": 20,
+                "rest": 30
+            }
+        ],
+        "calories": 0
+    }
+]
