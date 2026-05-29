@@ -1,181 +1,147 @@
 import streamlit as st
-import json
-import os
-from datetime import datetime, timedelta
 
-# -------------------------
-# PAGE CONFIG
-# -------------------------
+from collections import defaultdict
+
+from utils.workout_utils import (
+    load_completed_workouts,
+    delete_completed_workout,
+    delete_all_completed_workouts
+)
+
+# ---------------- PAGE CONFIG ----------------
+
 st.set_page_config(
-    page_title="Workout Analytics",
-    page_icon="📊",
+    page_title="Analytics",
     layout="wide"
 )
 
-# -------------------------
-# DATA FILE
-# -------------------------
-DATA_FILE = "data/completed_workouts.json"
+# ---------------- TITLE ----------------
 
-# -------------------------
-# LOAD WORKOUTS
-# -------------------------
-def load_completed_workouts():
+st.title("📊 Workout Analytics")
 
-    if not os.path.exists(DATA_FILE):
-        return []
-
-    try:
-        with open(DATA_FILE, "r") as file:
-            data = json.load(file)
-
-            if isinstance(data, list):
-                return data
-
-            return []
-
-    except:
-        return []
+# ---------------- LOAD WORKOUTS ----------------
 
 workouts = load_completed_workouts()
 
-# -------------------------
-# TITLE
-# -------------------------
-st.title("📊 Workout Analytics Dashboard")
+# ---------------- EMPTY STATE ----------------
 
 if not workouts:
-    st.warning("No completed workouts found.")
+
+    st.info("No completed workouts found.")
+
     st.stop()
 
-# -------------------------
-# HELPER FUNCTION
-# -------------------------
-def parse_date(date_str):
+# ---------------- DELETE ALL BUTTON ----------------
 
-    if not date_str:
-        return None
-
-    try:
-        return datetime.strptime(date_str, "%Y-%m-%d")
-    except:
-        return None
-
-# -------------------------
-# TOTAL WORKOUTS
-# -------------------------
-total_workouts = len(workouts)
-
-# -------------------------
-# TOTAL CALORIES
-# -------------------------
-total_calories = sum(
-    workout.get("total_calories", 0)
-    for workout in workouts
-)
-
-# -------------------------
-# TOTAL MINUTES
-# -------------------------
-total_minutes = sum(
-    workout.get("total_minutes", 0)
-    for workout in workouts
-)
-
-# -------------------------
-# WEEKLY WORKOUTS
-# -------------------------
-last_7_days = datetime.now() - timedelta(days=7)
-
-weekly_workouts = 0
-
-for workout in workouts:
-
-    workout_date = parse_date(
-        workout.get("date")
-    )
-
-    if workout_date and workout_date >= last_7_days:
-        weekly_workouts += 1
-
-# -------------------------
-# STREAK FUNCTION
-# -------------------------
-def calculate_streak(workouts):
-
-    valid_dates = []
-
-    for workout in workouts:
-
-        workout_date = parse_date(
-            workout.get("date")
-        )
-
-        if workout_date:
-            valid_dates.append(
-                workout_date.date()
-            )
-
-    if not valid_dates:
-        return 0
-
-    # Remove duplicates + sort descending
-    unique_dates = sorted(
-        list(set(valid_dates)),
-        reverse=True
-    )
-
-    streak = 0
-    current_day = datetime.now().date()
-
-    for date in unique_dates:
-
-        if date == current_day:
-            streak += 1
-            current_day -= timedelta(days=1)
-
-        elif date == current_day - timedelta(days=1):
-            streak += 1
-            current_day = date - timedelta(days=1)
-
-        else:
-            break
-
-    return streak
-
-current_streak = calculate_streak(workouts)
-
-# -------------------------
-# METRICS
-# -------------------------
-col1, col2, col3, col4, col5 = st.columns(5)
+col1, col2 = st.columns([1, 5])
 
 with col1:
-    st.metric(
-        "🏋 Total Workouts",
-        total_workouts
+
+    if st.button("🗑 Delete All"):
+
+        delete_all_completed_workouts()
+
+        st.success("All workouts deleted.")
+
+        st.rerun()
+
+# ---------------- GROUP WORKOUTS BY DATE ----------------
+
+workouts_by_day = defaultdict(list)
+
+for idx, workout in enumerate(workouts):
+
+    completed_at = workout.get(
+        "completed_at",
+        "Unknown Date"
     )
 
-with col2:
-    st.metric(
-        "🔥 Calories Burned",
-        f"{total_calories} kcal"
-    )
+    date = completed_at.split(" ")[0]
 
-with col3:
-    st.metric(
-        "📅 Weekly Workouts",
-        weekly_workouts
-    )
+    workouts_by_day[date].append((idx, workout))
 
-with col4:
-    st.metric(
-        "⚡ Workout Streak",
-        f"{current_streak} days"
-    )
+# ---------------- DISPLAY ANALYTICS ----------------
 
-with col5:
-    st.metric(
-        "⏱ Total Minutes",
-        total_minutes
-    )
+for date, day_workouts in reversed(workouts_by_day.items()):
+
+    st.header(f"📅 {date}")
+
+    for idx, workout in day_workouts:
+
+        with st.container(border=True):
+
+            # ---------------- TOP METRICS ----------------
+
+            col1, col2, col3, col4 = st.columns(4)
+
+            with col1:
+
+                st.metric(
+                    "🔥 Calories",
+                    f"{workout.get('total_calories', 0)} kcal"
+                )
+
+            with col2:
+
+                st.metric(
+                    "⏱ Duration",
+                    f"{workout.get('duration', 0)} min"
+                )
+
+            with col3:
+
+                st.metric(
+                    "🏋 Exercises",
+                    workout.get("exercise_count", 0)
+                )
+
+            with col4:
+
+                if st.button(
+                    "❌ Delete",
+                    key=f"delete_{idx}"
+                ):
+
+                    delete_completed_workout(idx)
+
+                    st.success("Workout deleted.")
+
+                    st.rerun()
+
+            # ---------------- GOAL ----------------
+
+            goal = workout.get("goal", "Workout")
+
+            st.subheader(f"🎯 Goal: {goal}")
+
+            # ---------------- COMPLETION TIME ----------------
+
+            st.caption(
+                f"Completed at: {completed_at}"
+            )
+
+            # ---------------- EXERCISES ----------------
+
+            st.markdown("### Exercises")
+
+            exercises = workout.get("workout", [])
+
+            if exercises:
+
+                for ex in exercises:
+
+                    name = ex.get("name", "Exercise")
+
+                    time = ex.get("time", 0)
+
+                    calories = ex.get("cal", 0)
+
+                    st.write(
+                        f"✅ {name} — "
+                        f"{time} sec — "
+                        f"{calories} cal"
+                    )
+
+            else:
+
+                st.warning("No exercises found.")
