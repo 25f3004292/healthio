@@ -68,5 +68,146 @@
             }
         ],
         "calories": 0
+    },
+    {
+        "workout": [
+            {
+                "name": "Jumping Jacks",
+                "time": 40,
+                "cal": 45,
+                "rest": 30
+            },
+            {
+                "name": "Bodyweight Squats",
+                "time": 40,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Incline Push-ups (use a wall or sturdy chair)",
+                "time": 40,
+                "cal": 35,
+                "rest": 30
+            },
+            {
+                "name": "Alternating Reverse Lunges",
+                "time": 40,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Plank",
+                "time": 40,
+                "cal": 20,
+                "rest": 30
+            },
+            {
+                "name": "Glute Bridge",
+                "time": 40,
+                "cal": 35,
+                "rest": 30
+            },
+            {
+                "name": "High Knees",
+                "time": 40,
+                "cal": 50,
+                "rest": 30
+            }
+        ],
+        "calories": 0
+    },
+    {
+        "workout": [
+            {
+                "name": "Bodyweight Squats",
+                "time": 360,
+                "cal": 50,
+                "rest": 30
+            },
+            {
+                "name": "Push-ups",
+                "time": 360,
+                "cal": 45,
+                "rest": 30
+            },
+            {
+                "name": "Alternating Lunges",
+                "time": 360,
+                "cal": 50,
+                "rest": 30
+            },
+            {
+                "name": "Plank",
+                "time": 360,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Glute Bridges",
+                "time": 360,
+                "cal": 45,
+                "rest": 30
+            },
+            {
+                "name": "Chair Dips",
+                "time": 360,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Superman",
+                "time": 360,
+                "cal": 35,
+                "rest": 30
+            }
+        ],
+        "calories": 0
+    },
+    {
+        "workout": [
+            {
+                "name": "Bodyweight Squats",
+                "time": 360,
+                "cal": 50,
+                "rest": 30
+            },
+            {
+                "name": "Push-ups",
+                "time": 360,
+                "cal": 45,
+                "rest": 30
+            },
+            {
+                "name": "Alternating Lunges",
+                "time": 360,
+                "cal": 50,
+                "rest": 30
+            },
+            {
+                "name": "Plank",
+                "time": 360,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Glute Bridges",
+                "time": 360,
+                "cal": 45,
+                "rest": 30
+            },
+            {
+                "name": "Chair Dips",
+                "time": 360,
+                "cal": 40,
+                "rest": 30
+            },
+            {
+                "name": "Superman",
+                "time": 360,
+                "cal": 35,
+                "rest": 30
+            }
+        ],
+        "calories": 0
     }
 ]

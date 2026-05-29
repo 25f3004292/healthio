@@ -5,6 +5,7 @@ import os
 # ---------------------------------
 # PAGE CONFIG
 # ---------------------------------
+
 st.set_page_config(
     page_title="Profile",
     page_icon="👤",
@@ -12,13 +13,115 @@ st.set_page_config(
 )
 
 # ---------------------------------
+# CUSTOM UI
+# ---------------------------------
+
+st.markdown("""
+<style>
+
+/* MAIN */
+
+.main {
+    background: linear-gradient(to bottom right, #0f172a, #111827);
+    color: white;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 850px;
+}
+
+/* HERO */
+
+.hero-box {
+    background: linear-gradient(135deg, #1e293b, #111827);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 35px;
+    margin-bottom: 30px;
+}
+
+.hero-title {
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+/* GLASS CARD */
+
+.glass-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 28px;
+    margin-bottom: 20px;
+}
+
+/* SECTION TITLE */
+
+.section-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: white;
+}
+
+/* INPUT LABELS */
+
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label {
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+/* BUTTON */
+
+.stButton > button {
+    width: 100%;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.stButton > button:hover {
+    transform: scale(1.02);
+    background: linear-gradient(90deg, #16a34a, #15803d);
+}
+
+/* SUCCESS */
+
+.stSuccess {
+    border-radius: 14px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------------------------
 # FILE PATH
 # ---------------------------------
+
 PROFILE_FILE = "data/profile.json"
 
 # ---------------------------------
 # LOAD PROFILE
 # ---------------------------------
+
 def load_profile():
 
     if os.path.exists(PROFILE_FILE):
@@ -31,6 +134,7 @@ def load_profile():
 # ---------------------------------
 # SAVE PROFILE
 # ---------------------------------
+
 def save_profile(data):
 
     with open(PROFILE_FILE, "w") as file:
@@ -39,52 +143,117 @@ def save_profile(data):
 # ---------------------------------
 # LOAD EXISTING DATA
 # ---------------------------------
+
 profile = load_profile()
 
 # ---------------------------------
-# TITLE
+# HERO SECTION
 # ---------------------------------
-st.title("👤 User Profile")
 
-st.write("Personalize your AI health experience.")
+st.markdown("""
+<div class="hero-box">
+
+<div class="hero-title">
+👤 User Profile
+</div>
+
+<div class="hero-subtitle">
+Personalize your AI health and wellness experience.
+Your profile helps the AI generate smarter workouts,
+meal plans, recovery suggestions, and recommendations.
+</div>
+
+</div>
+""", unsafe_allow_html=True)
 
 # ---------------------------------
-# INPUTS
+# PROFILE SECTION
 # ---------------------------------
-name = st.text_input(
-    "Name",
-    value=profile.get("name", "")
+
+st.markdown(
+    '<div class="section-title">📝 Bio</div>',
+    unsafe_allow_html=True
 )
 
-age = st.number_input(
-    "Age",
-    min_value=1,
-    max_value=100,
-    value=profile.get("age", 18)
-)
+st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
-gender = st.selectbox(
-    "Gender",
-    ["Male", "Female", "Other"],
-    index=0
-)
+# ---------------------------------
+# ROW 1
+# ---------------------------------
 
-height = st.number_input(
-    "Height (cm)",
-    min_value=50,
-    max_value=250,
-    value=profile.get("height", 170)
-)
+col1, col2 = st.columns(2)
 
-weight = st.number_input(
-    "Weight (kg)",
-    min_value=20,
-    max_value=300,
-    value=profile.get("weight", 70)
-)
+with col1:
+
+    name = st.text_input(
+        "👤 Name",
+        value=profile.get("name", "")
+    )
+
+with col2:
+
+    age = st.number_input(
+        "🎂 Age",
+        min_value=1,
+        max_value=100,
+        value=profile.get("age", 18)
+    )
+
+# ---------------------------------
+# ROW 2
+# ---------------------------------
+
+col3, col4 = st.columns(2)
+
+with col3:
+
+    gender = st.selectbox(
+        "⚧ Gender",
+        ["Male", "Female", "Other"],
+        index=0
+    )
+
+with col4:
+
+    activity_level = st.selectbox(
+        "🏃 Activity Level",
+        [
+            "Low",
+            "Moderate",
+            "High"
+        ]
+    )
+
+# ---------------------------------
+# ROW 3
+# ---------------------------------
+
+col5, col6 = st.columns(2)
+
+with col5:
+
+    height = st.number_input(
+        "📏 Height (cm)",
+        min_value=50,
+        max_value=250,
+        value=profile.get("height", 170)
+    )
+
+with col6:
+
+    weight = st.number_input(
+        "⚖️ Weight (kg)",
+        min_value=20,
+        max_value=300,
+        value=profile.get("weight", 70)
+    )
+
+# ---------------------------------
+# ROW 4
+# ---------------------------------
 
 goal = st.selectbox(
-    "Fitness Goal",
+    "🎯 Fitness Goal",
     [
         "Weight Loss",
         "Muscle Gain",
@@ -93,17 +262,8 @@ goal = st.selectbox(
     ]
 )
 
-activity_level = st.selectbox(
-    "Activity Level",
-    [
-        "Low",
-        "Moderate",
-        "High"
-    ]
-)
-
 diet_preference = st.selectbox(
-    "Dietary Preference",
+    "🥗 Dietary Preference",
     [
         "None",
         "Vegetarian",
@@ -113,9 +273,12 @@ diet_preference = st.selectbox(
     ]
 )
 
+st.markdown("</div>", unsafe_allow_html=True)
+
 # ---------------------------------
 # SAVE BUTTON
 # ---------------------------------
+
 if st.button("💾 Save Profile"):
 
     profile_data = {

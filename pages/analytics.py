@@ -25,8 +25,17 @@ def load_completed_workouts():
     if not os.path.exists(DATA_FILE):
         return []
 
-    with open(DATA_FILE, "r") as file:
-        return json.load(file)
+    try:
+        with open(DATA_FILE, "r") as file:
+            data = json.load(file)
+
+            if isinstance(data, list):
+                return data
+
+            return []
+
+    except:
+        return []
 
 workouts = load_completed_workouts()
 
@@ -38,6 +47,19 @@ st.title("📊 Workout Analytics Dashboard")
 if not workouts:
     st.warning("No completed workouts found.")
     st.stop()
+
+# -------------------------
+# HELPER FUNCTION
+# -------------------------
+def parse_date(date_str):
+
+    if not date_str:
+        return None
+
+    try:
+        return datetime.strptime(date_str, "%Y-%m-%d")
+    except:
+        return None
 
 # -------------------------
 # TOTAL WORKOUTS
@@ -69,34 +91,42 @@ weekly_workouts = 0
 
 for workout in workouts:
 
-    workout_date = datetime.strptime(
-        workout["date"],
-        "%Y-%m-%d"
+    workout_date = parse_date(
+        workout.get("date")
     )
 
-    if workout_date >= last_7_days:
+    if workout_date and workout_date >= last_7_days:
         weekly_workouts += 1
 
 # -------------------------
-# STREAK
+# STREAK FUNCTION
 # -------------------------
 def calculate_streak(workouts):
 
-    if not workouts:
+    valid_dates = []
+
+    for workout in workouts:
+
+        workout_date = parse_date(
+            workout.get("date")
+        )
+
+        if workout_date:
+            valid_dates.append(
+                workout_date.date()
+            )
+
+    if not valid_dates:
         return 0
 
-    dates = sorted([
-        datetime.strptime(
-            w["date"],
-            "%Y-%m-%d"
-        ).date()
-        for w in workouts
-    ], reverse=True)
+    # Remove duplicates + sort descending
+    unique_dates = sorted(
+        list(set(valid_dates)),
+        reverse=True
+    )
 
     streak = 0
     current_day = datetime.now().date()
-
-    unique_dates = list(dict.fromkeys(dates))
 
     for date in unique_dates:
 
@@ -121,16 +151,31 @@ current_streak = calculate_streak(workouts)
 col1, col2, col3, col4, col5 = st.columns(5)
 
 with col1:
-    st.metric("🏋 Total Workouts", total_workouts)
+    st.metric(
+        "🏋 Total Workouts",
+        total_workouts
+    )
 
 with col2:
-    st.metric("🔥 Calories Burned", f"{total_calories} kcal")
+    st.metric(
+        "🔥 Calories Burned",
+        f"{total_calories} kcal"
+    )
 
 with col3:
-    st.metric("📅 Weekly Workouts", weekly_workouts)
+    st.metric(
+        "📅 Weekly Workouts",
+        weekly_workouts
+    )
 
 with col4:
-    st.metric("⚡ Workout Streak", f"{current_streak} days")
+    st.metric(
+        "⚡ Workout Streak",
+        f"{current_streak} days"
+    )
 
 with col5:
-    st.metric("⏱ Total Minutes", total_minutes)
+    st.metric(
+        "⏱ Total Minutes",
+        total_minutes
+    )

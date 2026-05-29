@@ -1,13 +1,14 @@
 import streamlit as st
 from PIL import Image
 from google import genai
-from dotenv import load_dotenv
-from utils.history_utils import load_history , save_history
 import os
 import json
+from dotenv import load_dotenv
+from utils.history_utils import load_history, save_history
 
-
-
+# -------------------------
+# PAGE CONFIG
+# -------------------------
 st.set_page_config(
     page_title="Health.io",
     page_icon="💪",
@@ -23,7 +24,6 @@ load_dotenv()
 # PROFILE FILE
 # -------------------------
 PROFILE_FILE = "data/profile.json"
-
 
 # -------------------------
 # LOAD PROFILE
@@ -50,9 +50,9 @@ client = genai.Client(
 # -------------------------
 # PAGE UI
 # -------------------------
-st.title("🧴 AI Skin Scan")
+st.title("🍎 AI Food Scanner")
 
-st.write("Upload a face image for AI skincare suggestions.")
+st.write("Upload a food image and get AI nutrition estimates.")
 
 # -------------------------
 # SHOW PROFILE INFO
@@ -72,7 +72,7 @@ if profile:
 # IMAGE UPLOADER
 # -------------------------
 uploaded_file = st.file_uploader(
-    "Upload Face Image",
+    "Upload Food Image",
     type=["jpg", "jpeg", "png"]
 )
 
@@ -86,39 +86,29 @@ if uploaded_file is not None:
     # Show image
     st.image(
         image,
-        caption="Uploaded Face Image",
+        caption="Uploaded Food Image",
         use_container_width=True
     )
 
     # Analyze button
-    if st.button("Analyze Skin ✨"):
+    if st.button("Analyze Food 🚀"):
 
-        with st.spinner("Scanning skin..."):
+        with st.spinner("Analyzing food image..."):
 
+            # -------------------------
+            # PERSONALIZED PROMPT
+            # -------------------------
             prompt = f"""
-            Analyze this face image.
+            Analyze this food image carefully.
 
-            Detect possible:
-            - acne
-            - pimples
-            - oily skin
-            - dryness
-            - dark circles
-            - pigmentation
-            - redness
+            Recognize Indian foods accurately.
 
-            Then provide:
-
-            1. Skin issues detected
-            2. Skincare tips
-            3. Home remedies
-            4. Product suggestions
-
-            Rules:
-            - Use short bullet points
-            - Use simple English
-            - Keep answers concise
-            - Avoid long paragraphs
+            Estimate:
+            - food items
+            - calories
+            - protein
+            - carbs
+            - fats
 
             User Profile:
             Name: {profile.get('name', 'User')}
@@ -132,6 +122,9 @@ if uploaded_file is not None:
             Keep the response clean and well formatted.
             """
 
+            # -------------------------
+            # GEMINI RESPONSE
+            # -------------------------
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=[
@@ -140,11 +133,17 @@ if uploaded_file is not None:
                 ]
             )
 
-            st.subheader("✨ AI Skin Analysis")
+            # -------------------------
+            # DISPLAY RESULT
+            # -------------------------
+            st.subheader("📊 AI Analysis")
 
             st.write(response.text)
 
+            # -------------------------
+            # SAVE HISTORY
+            # -------------------------
             save_history({
-    "type": "Skin Scan",
-    "result": response.text
-})
+                "type": "Food Scan",
+                "result": response.text
+            })

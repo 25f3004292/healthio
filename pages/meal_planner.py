@@ -14,11 +14,155 @@ from ai.context import load_profile
 
 st.set_page_config(
     page_title="AI Meal Planner",
+    page_icon="🍽️",
     layout="wide"
 )
 
-st.title("🍽️ AI Meal Planner")
-st.caption("Personalized AI meal planning assistant")
+# -----------------------------------
+# CUSTOM UI
+# -----------------------------------
+
+st.markdown("""
+<style>
+
+.main {
+    background: linear-gradient(to bottom right, #0f172a, #111827);
+    color: white;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1300px;
+}
+
+/* HERO */
+
+.hero-box {
+    background: linear-gradient(135deg, #1e293b, #111827);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 35px;
+    border-radius: 24px;
+    margin-bottom: 30px;
+}
+
+.hero-title {
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+/* CARDS */
+
+.glass-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 24px;
+    border-radius: 22px;
+    margin-bottom: 20px;
+}
+
+/* BUTTONS */
+
+.stButton > button {
+    width: 100%;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.stButton > button:hover {
+    transform: scale(1.02);
+    background: linear-gradient(90deg, #16a34a, #15803d);
+}
+
+/* DOWNLOAD BUTTON */
+
+.stDownloadButton > button {
+    width: 100%;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+/* INPUTS */
+
+.stSelectbox label,
+.stSlider label,
+.stNumberInput label {
+    font-weight: 600 !important;
+    color: white !important;
+}
+
+/* CHAT */
+
+.chat-header {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: white;
+}
+
+/* EXPANDERS */
+
+.streamlit-expanderHeader {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* SECTION TITLES */
+
+.section-title {
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: white;
+}
+
+/* SUCCESS */
+
+.stSuccess {
+    border-radius: 12px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# -----------------------------------
+# HERO SECTION
+# -----------------------------------
+
+st.markdown("""
+<div class="hero-box">
+
+<div class="hero-title">
+🍽️ AI Meal Planner
+</div>
+
+<div class="hero-subtitle">
+Create personalized AI-powered meal plans based on your goals,
+budget, diet preferences, and lifestyle. Track meals, save plans,
+and chat with your intelligent nutrition assistant.
+</div>
+
+</div>
+""", unsafe_allow_html=True)
 
 # -----------------------------------
 # LOAD PROFILE
@@ -48,7 +192,6 @@ def load_meal_history():
     except:
         return []
 
-
 # -----------------------------------
 # SAVE MEAL PLAN
 # -----------------------------------
@@ -62,7 +205,6 @@ def save_meal_plan(data):
     with open(MEAL_HISTORY_PATH, "w") as file:
         json.dump(history, file, indent=4)
 
-
 # -----------------------------------
 # SESSION STATE
 # -----------------------------------
@@ -74,53 +216,68 @@ if "meal_chat" not in st.session_state:
     st.session_state.meal_chat = []
 
 # -----------------------------------
-# USER INPUTS
+# INPUT SECTION
 # -----------------------------------
 
-col1, col2 = st.columns(2)
+st.markdown(
+    '<div class="section-title">⚙️ Meal Preferences</div>',
+    unsafe_allow_html=True
+)
 
-with col1:
+with st.container():
 
-    goal = st.selectbox(
-        "Goal",
-        [
-            "Fat Loss",
-            "Muscle Gain",
-            "Maintenance"
-        ]
-    )
+    col1, col2 = st.columns(2)
 
-    diet_type = st.selectbox(
-        "Diet Type",
-        [
-            "Vegetarian",
-            "Non-Vegetarian",
-            "Eggetarian"
-        ]
-    )
+    with col1:
 
-with col2:
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
-    budget = st.number_input(
-        "budget per day",
-        min_value=30,
-        value=50
-    )
+        goal = st.selectbox(
+            "🎯 Goal",
+            [
+                "Fat Loss",
+                "Muscle Gain",
+                "Maintenance"
+            ]
+        )
 
-    meals = st.slider(
-        "Meals Per Day",
-        3,
-        6,
-        4
-    )
+        diet_type = st.selectbox(
+            "🥗 Diet Type",
+            [
+                "Vegetarian",
+                "Non-Vegetarian",
+                "Eggetarian"
+            ]
+        )
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col2:
+
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+
+        budget = st.number_input(
+            "💰 Budget Per Day",
+            min_value=30,
+            value=50
+        )
+
+        meals = st.slider(
+            "🍱 Meals Per Day",
+            3,
+            6,
+            4
+        )
+
+        st.markdown('</div>', unsafe_allow_html=True)
 
 # -----------------------------------
-# GENERATE MEAL PLAN
+# GENERATE BUTTON
 # -----------------------------------
 
-if st.button("Generate Meal Plan"):
+if st.button("✨ Generate AI Meal Plan"):
 
-    with st.spinner("Generating AI meal plan..."):
+    with st.spinner("Generating your personalized meal plan..."):
 
         meal_plan = generate_meal_plan(
             goal=goal,
@@ -132,7 +289,7 @@ if st.button("Generate Meal Plan"):
 
         st.session_state.meal_plan = meal_plan
 
-    st.success("Meal Plan Generated!")
+    st.success("Meal Plan Generated Successfully!")
 
 # -----------------------------------
 # DISPLAY MEAL PLAN
@@ -140,38 +297,45 @@ if st.button("Generate Meal Plan"):
 
 if st.session_state.meal_plan:
 
-    st.markdown("## 📋 Your Meal Plan")
+    st.markdown(
+        '<div class="section-title">📋 Your AI Meal Plan</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
     st.markdown(st.session_state.meal_plan)
 
-    # -----------------------------------
-    # SAVE BUTTON
-    # -----------------------------------
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    if st.button("💾 Save Meal Plan"):
+    # BUTTONS
 
-        save_data = {
-            "timestamp": str(datetime.now()),
-            "goal": goal,
-            "diet_type": diet_type,
-            "budget": budget,
-            "meal_plan": st.session_state.meal_plan
-        }
+    btn1, btn2 = st.columns(2)
 
-        save_meal_plan(save_data)
+    with btn1:
 
-        st.success("Meal Plan Saved!")
+        if st.button("💾 Save Meal Plan"):
 
-    # -----------------------------------
-    # DOWNLOAD BUTTON
-    # -----------------------------------
+            save_data = {
+                "timestamp": str(datetime.now()),
+                "goal": goal,
+                "diet_type": diet_type,
+                "budget": budget,
+                "meal_plan": st.session_state.meal_plan
+            }
 
-    st.download_button(
-        label="⬇️ Download Meal Plan",
-        data=st.session_state.meal_plan,
-        file_name="meal_plan.txt",
-        mime="text/plain"
-    )
+            save_meal_plan(save_data)
+
+            st.success("Meal Plan Saved!")
+
+    with btn2:
+
+        st.download_button(
+            label="⬇️ Download Meal Plan",
+            data=st.session_state.meal_plan,
+            file_name="meal_plan.txt",
+            mime="text/plain"
+        )
 
 # -----------------------------------
 # CHATBOT SECTION
@@ -179,9 +343,12 @@ if st.session_state.meal_plan:
 
 st.divider()
 
-st.subheader("🤖 Meal Plan AI Assistant")
+st.markdown(
+    '<div class="chat-header">🤖 AI Nutrition Assistant</div>',
+    unsafe_allow_html=True
+)
 
-st.caption("Ask questions about your meal plan")
+st.caption("Ask anything about diet, calories, protein, nutrition, or your meal plan.")
 
 # DISPLAY CHAT
 
@@ -192,7 +359,9 @@ for msg in st.session_state.meal_chat:
 
 # USER INPUT
 
-user_input = st.chat_input("Ask about diet, calories, protein, meals...")
+user_input = st.chat_input(
+    "Ask about diet, calories, protein, meals..."
+)
 
 if user_input:
 
@@ -227,7 +396,7 @@ if user_input:
 
     with st.chat_message("assistant"):
 
-        with st.spinner("AI is thinking..."):
+        with st.spinner("AI Nutrition Assistant is thinking..."):
 
             response = get_ai_response(prompt)
 
@@ -246,7 +415,10 @@ if user_input:
 
 st.divider()
 
-st.subheader("📚 Saved Meal Plans")
+st.markdown(
+    '<div class="section-title">📚 Saved Meal Plans</div>',
+    unsafe_allow_html=True
+)
 
 history = load_meal_history()
 

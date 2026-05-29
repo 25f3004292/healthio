@@ -185,7 +185,7 @@ if health_score >= 80:
 elif health_score >= 50:
     st.warning("Good progress. Keep going!")
 else:
-    st.error("Start using the app more consistently.")
+    st.error("Start using the app more consistently for more data.")
 
 
 
