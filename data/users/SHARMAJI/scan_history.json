@@ -1,0 +1,10 @@
+[
+    {
+        "type": "BMI",
+        "weight": 70.0,
+        "height": 1.7,
+        "bmi": 24.22,
+        "category": "Normal Weight",
+        "timestamp": "2026-06-06 02:07:58"
+    }
+]
