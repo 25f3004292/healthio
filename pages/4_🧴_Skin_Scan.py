@@ -289,6 +289,7 @@ if uploaded_file is not None:
             - Use simple English
             - Keep answers concise
             - Avoid long paragraphs
+            - give answer in 1 line
 
             User Profile:
             Name: {profile.get('name', 'User')}

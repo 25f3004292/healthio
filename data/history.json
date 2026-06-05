@@ -85,5 +85,41 @@
         "category": "Underweight",
         "date": "2026-05-28 04:02:51",
         "timestamp": "2026-05-28 04:02:51"
+    },
+    {
+        "type": "BMI",
+        "weight": 78.0,
+        "height": 0.5,
+        "bmi": 312.0,
+        "category": "Obese",
+        "date": "2026-06-01 20:47:19",
+        "timestamp": "2026-06-01 20:47:19"
+    },
+    {
+        "type": "BMI",
+        "weight": 78.0,
+        "height": 1.6,
+        "bmi": 30.47,
+        "category": "Obese",
+        "date": "2026-06-01 20:47:30",
+        "timestamp": "2026-06-01 20:47:30"
+    },
+    {
+        "type": "BMI",
+        "weight": 59.0,
+        "height": 1.58,
+        "bmi": 23.63,
+        "category": "Normal Weight",
+        "date": "2026-06-05 16:36:10",
+        "timestamp": "2026-06-05 16:36:10"
+    },
+    {
+        "type": "BMI",
+        "weight": 59.0,
+        "height": 2.0,
+        "bmi": 14.75,
+        "category": "Underweight",
+        "date": "2026-06-05 16:36:23",
+        "timestamp": "2026-06-05 16:36:23"
     }
 ]

@@ -1126,5 +1126,67 @@
                 "youtube": "https://www.youtube.com/results?search_query=Alternating+Superman+exercise"
             }
         ]
+    },
+    {
+        "time": "2026-06-01 20:55:16.098590",
+        "calories": 0,
+        "workout": [
+            {
+                "name": "Burpees",
+                "time": 65,
+                "cal": 8.2,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Burpees+exercise"
+            },
+            {
+                "name": "Jump Squats",
+                "time": 64,
+                "cal": 15.6,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Jump+Squats+exercise"
+            },
+            {
+                "name": "Push Ups",
+                "time": 71,
+                "cal": 18.2,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Push+Ups+exercise"
+            },
+            {
+                "name": "Mountain Climbers",
+                "time": 81,
+                "cal": 13.7,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Mountain+Climbers+exercise"
+            },
+            {
+                "name": "Walking Lunges",
+                "time": 74,
+                "cal": 16.6,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Walking+Lunges+exercise"
+            },
+            {
+                "name": "Plank Jacks",
+                "time": 72,
+                "cal": 17.2,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Plank+Jacks+exercise"
+            },
+            {
+                "name": "Tricep Dips",
+                "time": 89,
+                "cal": 11.7,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Tricep+Dips+exercise"
+            },
+            {
+                "name": "Russian Twists",
+                "time": 74,
+                "cal": 12.4,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Russian+Twists+exercise"
+            }
+        ]
     }
 ]

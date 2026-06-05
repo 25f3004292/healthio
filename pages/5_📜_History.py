@@ -1,43 +1,49 @@
 import streamlit as st
 from utils.history_utils import load_history
 
-st.title("📜 User History")
-
 history = load_history()
 
-if len(history) == 0:
-    st.info("No history found.")
+bmi_history = [
+    item for item in history
+    if item.get("type") == "BMI"
+]
 
-else:
+skin_history = [
+    item for item in history
+    if item.get("type") == "Skin Scan"
+]
 
-    for item in reversed(history):
+food_history = [
+    item for item in history
+    if item.get("type") == "Food Scan"
+]
 
-        st.subheader(f"📝 {item['type']}")
+tab1, tab2, tab3 = st.tabs([
+    "📏 BMI History",
+    "🧴 Skin Scans",
+    "🍎 Food Scans"
+])
 
-        # -------------------------
-        # BMI HISTORY
-        # -------------------------
-        if item["type"] == "BMI":
+with tab1:
 
-            st.write(f"⚖️ Weight: {item['weight']} kg")
-            st.write(f"📏 Height: {item['height']} cm")
-            st.write(f"💪 BMI: {item['bmi']}")
+    for item in reversed(bmi_history):
 
-        # -------------------------
-        # FOOD SCAN HISTORY
-        # -------------------------
-        elif item["type"] == "Food Scan":
+        st.container(border=True)
 
-            st.write(item["result"])
+        st.write(item)
 
-        # -------------------------
-        # SKIN SCAN HISTORY
-        # -------------------------
-        elif item["type"] == "Skin Scan":
+with tab2:
 
-            st.write(item["result"])
+    for item in reversed(skin_history):
 
-        # Timestamp
-        st.caption(f"🕒 {item['timestamp']}")
+        st.container(border=True)
 
-        st.divider()
+        st.markdown(item["result"])
+
+with tab3:
+
+    for item in reversed(food_history):
+
+        st.container(border=True)
+
+        st.markdown(item["result"])
