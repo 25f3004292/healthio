@@ -273,7 +273,7 @@ if uploaded_file is not None:
             prompt = f"""
             Analyze this food image carefully.
 
-            Recognize Indian foods accurately.
+            
 
             Estimate:
             - food items
@@ -289,8 +289,7 @@ if uploaded_file is not None:
             Goal: {profile.get('goal', 'General Fitness')}
             Activity Level: {profile.get('activity_level', 'Moderate')}
 
-            Give personalized nutrition advice based on the user's health goal.
-
+            
             Keep the response clean and well formatted.
             """
 

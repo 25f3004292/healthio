@@ -4,7 +4,7 @@ import streamlit as st
 import json
 import os
 from datetime import datetime
-
+import re
 # ---------------------------------
 # PAGE CONFIG
 # ---------------------------------
@@ -51,6 +51,7 @@ st.markdown("""
 st.title("📊 AI Health Dashboard")
 st.write("Welcome back! Here's your health overview.")
 
+
 # ---------------------------------
 # HISTORY FILE
 # ---------------------------------
@@ -73,6 +74,43 @@ def load_history():
 history = load_history()
 meal_history = load_meal_history()
 
+def extract_nutrition(food_records):
+
+    calories = 0
+    protein = 0
+
+    for record in food_records:
+
+        result = record.get("result", "")
+
+        calorie_match = re.search(
+            r'Calories.*?(\d+)\s*-\s*(\d+)\s*kcal',
+            result,
+            re.IGNORECASE | re.DOTALL
+        )
+
+        protein_match = re.search(
+            r'Protein.*?(\d+)\s*-\s*(\d+)\s*g',
+            result,
+            re.IGNORECASE | re.DOTALL
+        )
+
+        if calorie_match:
+
+            low = int(calorie_match.group(1))
+            high = int(calorie_match.group(2))
+
+            calories += (low + high) // 2
+
+        if protein_match:
+
+            low = int(protein_match.group(1))
+            high = int(protein_match.group(2))
+
+            protein += (low + high) // 2
+
+    return calories, protein
+
 # ---------------------------------
 # EMPTY STATE
 # ---------------------------------
@@ -93,7 +131,33 @@ skin_records = [item for item in history if item.get("type") == "Skin Scan"]
 latest_bmi = bmi_records[-1] if bmi_records else None
 latest_food = food_records[-1] if food_records else None
 latest_skin = skin_records[-1] if skin_records else None
+# ---------------------------------
+# TODAY'S NUTRITION
+# ---------------------------------
+today = datetime.now().strftime("%Y-%m-%d")
 
+today_food_records = [
+    item
+    for item in food_records
+    if today in str(item.get("timestamp", ""))
+]
+
+total_calories, total_protein = extract_nutrition(
+    today_food_records
+)
+
+calorie_goal = 2500
+protein_goal = 120
+
+remaining_calories = max(
+    calorie_goal - total_calories,
+    0
+)
+
+remaining_protein = max(
+    protein_goal - total_protein,
+    0
+)
 # ---------------------------------
 # HEALTH SCORE
 # ---------------------------------
@@ -112,6 +176,69 @@ health_score += min(len(skin_records) * 5, 30)
 
 if health_score > 100:
     health_score = 100
+
+# ---------------------------------
+# DAILY NUTRITION
+# ---------------------------------
+st.subheader("🍎 Daily Nutrition")
+
+st.caption(
+    f"Today's food scans: {len(today_food_records)}"
+)
+
+calorie_progress = min(
+    total_calories / calorie_goal,
+    1.0
+)
+
+protein_progress = min(
+    total_protein / protein_goal,
+    1.0
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.markdown("""
+    <div class="dashboard-card">
+        <div class="big-font">
+            🔥 Calories
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.metric(
+        "Consumed",
+        f"{total_calories} kcal"
+    )
+
+    st.progress(calorie_progress)
+
+    st.caption(
+        f"{remaining_calories} kcal remaining"
+    )
+
+with col2:
+
+    st.markdown("""
+    <div class="dashboard-card">
+        <div class="big-font">
+            💪 Protein
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.metric(
+        "Consumed",
+        f"{total_protein} g"
+    )
+
+    st.progress(protein_progress)
+
+    st.caption(
+        f"{remaining_protein} g remaining"
+    )
 
 st.subheader("🍽️ Latest Meal Plan")
 
