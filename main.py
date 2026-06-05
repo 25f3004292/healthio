@@ -13,7 +13,7 @@ st.set_page_config(
     page_icon="💪",
     layout="wide"
 )
-st.write("fuck you bitch you ain't gonna lose shit ")
+
 # -------------------------
 # SIDEBAR
 # -------------------------
