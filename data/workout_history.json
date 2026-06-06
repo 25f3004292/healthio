@@ -1250,5 +1250,67 @@
                 "youtube": "https://www.youtube.com/results?search_query=Superman+exercise"
             }
         ]
+    },
+    {
+        "time": "2026-06-06 18:19:08.481872",
+        "calories": 0,
+        "workout": [
+            {
+                "name": "Marching in Place",
+                "time": 63,
+                "cal": 9.1,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Marching+in+Place+exercise"
+            },
+            {
+                "name": "Bodyweight Squats",
+                "time": 68,
+                "cal": 14.7,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Bodyweight+Squats+exercise"
+            },
+            {
+                "name": "Kneeling Push-ups",
+                "time": 73,
+                "cal": 19.4,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Kneeling+Push-ups+exercise"
+            },
+            {
+                "name": "Plank",
+                "time": 87,
+                "cal": 19.8,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Plank+exercise"
+            },
+            {
+                "name": "Reverse Lunges",
+                "time": 74,
+                "cal": 18.5,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Reverse+Lunges+exercise"
+            },
+            {
+                "name": "Crunches",
+                "time": 81,
+                "cal": 10.1,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Crunches+exercise"
+            },
+            {
+                "name": "Jumping Jacks",
+                "time": 80,
+                "cal": 14.5,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Jumping+Jacks+exercise"
+            },
+            {
+                "name": "Bird-Dog",
+                "time": 61,
+                "cal": 13.2,
+                "rest": 30,
+                "youtube": "https://www.youtube.com/results?search_query=Bird-Dog+exercise"
+            }
+        ]
     }
 ]
