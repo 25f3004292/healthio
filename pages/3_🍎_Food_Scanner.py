@@ -1,11 +1,18 @@
 import streamlit as st
+# Auth Gate for sub-pages
+if "username" not in st.session_state or not st.session_state["username"]:
+    st.warning("Please log in on the main page first!")
+    st.stop()
+
 from PIL import Image
 from google import genai
 import os
 import json
 from dotenv import load_dotenv
-from utils.history_utils import load_history, save_history
-
+# Explicitly grab user-scoped data engines
+from utils.history_utils import load_history, save_history_item
+from ai.context import load_profile
+import datetime
 # -------------------------
 # PAGE CONFIG
 # -------------------------
@@ -134,27 +141,11 @@ img {
 
 load_dotenv()
 
-# -------------------------
-# PROFILE FILE
-# -------------------------
+# Grab the active user session context
+username = st.session_state["username"]
 
-PROFILE_FILE = "data/profile.json"
-
-# -------------------------
-# LOAD PROFILE
-# -------------------------
-
-def load_profile():
-
-    if os.path.exists(PROFILE_FILE):
-
-        with open(PROFILE_FILE, "r") as file:
-            return json.load(file)
-
-    return {}
-
-# Load profile data
-profile = load_profile()
+# Load profile data safely using your new backend file handler
+profile = load_profile(username)
 
 # -------------------------
 # GEMINI CLIENT
@@ -188,15 +179,14 @@ based on your fitness goals.
 # SHOW PROFILE INFO
 # -------------------------
 
-if profile:
-
+if profile and profile.get('name'):
     st.info(
         f"""
-        👤 Personalized for: {profile.get('name')}  
-        🎯 Goal: {profile.get('goal')}  
-        🏃 Activity Level: {profile.get('activity_level')}
+        👤 Personalized for: **{profile.get('name')}** 🎯 Goal: **{profile.get('goal', 'General Fitness')}** 🏃 Activity Level: **{profile.get('activity_level', 'Moderate')}**
         """
     )
+else:
+    st.warning("⚠️ Profile metrics not configured yet. Go to the Profile page to sync personalized AI recommendations.")
 
 # -------------------------
 # MAIN LAYOUT
@@ -321,12 +311,13 @@ if uploaded_file is not None:
             st.markdown('</div>', unsafe_allow_html=True)
 
             # -------------------------
-            # SAVE HISTORY
+            # USER-SCOPED SAVE HISTORY
             # -------------------------
 
-            save_history({
+            save_history_item(username, {
                 "type": "Food Scan",
-                "result": response.text
+                "result": response.text,
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             })
 
             st.success("Food analysis completed successfully!")

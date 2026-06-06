@@ -1,5 +1,11 @@
 import streamlit as st
-from utils.history_utils import save_history
+# Auth Gate for sub-pages
+if "username" not in st.session_state or not st.session_state["username"]:
+    st.warning("Please log in on the main page first!")
+    st.stop()
+
+# Import our user-scoped signature saving function
+from utils.history_utils import save_history_item
 from datetime import datetime
 
 # -----------------------------------
@@ -10,6 +16,9 @@ st.set_page_config(
     page_icon="💪",
     layout="wide"
 )
+
+# Grab the active user session context
+username = st.session_state["username"]
 
 # -----------------------------------
 # CUSTOM CSS
@@ -106,14 +115,16 @@ with col1:
         "Weight (kg)",
         min_value=1.0,
         max_value=300.0,
-        step=0.5
+        step=0.5,
+        value=70.0
     )
 
     height = st.number_input(
         "Height (meters)",
         min_value=0.5,
         max_value=2.5,
-        step=0.01
+        step=0.01,
+        value=1.70
     )
 
     calculate = st.button("Calculate BMI")
@@ -176,15 +187,16 @@ with col2:
         </div>
         """, unsafe_allow_html=True)
 
-        # SAVE HISTORY
-        save_history({
+        # USER-SCOPED SAVE LOG EXECUTIONS
+        save_history_item(username, {
             "type": "BMI",
             "weight": weight,
             "height": height,
             "bmi": bmi,
             "category": category,
-            "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         })
+        st.success("Measurement recorded successfully!")
 
 # -----------------------------------
 # BMI REFERENCE SECTION

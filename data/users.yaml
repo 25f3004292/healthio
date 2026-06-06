@@ -10,6 +10,9 @@ credentials:
     FIT_VYOM:
       name: Vyom Sharma
       password: $2b$12$NssQsTJz06.gjZ2AHLiUU.C8bFXA8aNf222tyC5WkypjhGgCFI/t6
+    Fried:
+      name: Chicken
+      password: $2b$12$We1r2l8WULyLDT7Ehz9qhuTan9dlbi64.FteNmyFpL/kEX6LVmGoO
     SHARMAJI:
       name: SHARMA
       password: $2b$12$d0ETfjbcvEEkvX8LbTq0sOuEiQXpSWGv7Uy33BxYNwY347a.nmRbS

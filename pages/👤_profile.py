@@ -1,6 +1,14 @@
 import streamlit as st
+
+# Auth Gate for sub-pages
+if "username" not in st.session_state or not st.session_state["username"]:
+    st.warning("Please log in on the main page first!")
+    st.stop()
+
 import json
 import os
+# Import your clean user-scoped context handlers
+from ai.context import load_profile, save_profile
 
 # ---------------------------------
 # PAGE CONFIG
@@ -113,38 +121,22 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ---------------------------------
-# FILE PATH
+# LOAD EXISTING DATA (User-Scoped)
 # ---------------------------------
+username = st.session_state["username"]
+profile = load_profile(username)
 
-PROFILE_FILE = "data/profile.json"
+# Helper lists for handling selectbox indexes correctly on refresh
+gender_options = ["Male", "Female", "Other"]
+activity_options = ["Low", "Moderate", "High"]
+goal_options = ["Weight Loss", "Muscle Gain", "Maintenance", "General Fitness"]
+diet_options = ["None", "Vegetarian", "Vegan", "Non-Vegetarian", "Eggitarian"]
 
-# ---------------------------------
-# LOAD PROFILE
-# ---------------------------------
-
-def load_profile():
-
-    if os.path.exists(PROFILE_FILE):
-
-        with open(PROFILE_FILE, "r") as file:
-            return json.load(file)
-
-    return {}
-
-# ---------------------------------
-# SAVE PROFILE
-# ---------------------------------
-
-def save_profile(data):
-
-    with open(PROFILE_FILE, "w") as file:
-        json.dump(data, file, indent=4)
-
-# ---------------------------------
-# LOAD EXISTING DATA
-# ---------------------------------
-
-profile = load_profile()
+# Safely find the previously saved selection, defaulting to index 0 if not found
+gender_idx = gender_options.index(profile.get("gender")) if profile.get("gender") in gender_options else 0
+activity_idx = activity_options.index(profile.get("activity_level")) if profile.get("activity_level") in activity_options else 0
+goal_idx = goal_options.index(profile.get("goal")) if profile.get("goal") in goal_options else 0
+diet_idx = diet_options.index(profile.get("diet_preference")) if profile.get("diet_preference") in diet_options else 0
 
 # ---------------------------------
 # HERO SECTION
@@ -184,19 +176,17 @@ st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 col1, col2 = st.columns(2)
 
 with col1:
-
     name = st.text_input(
         "👤 Name",
         value=profile.get("name", "")
     )
 
 with col2:
-
     age = st.number_input(
         "🎂 Age",
         min_value=1,
         max_value=100,
-        value=profile.get("age", 18)
+        value=int(profile.get("age", 18))
     )
 
 # ---------------------------------
@@ -206,22 +196,17 @@ with col2:
 col3, col4 = st.columns(2)
 
 with col3:
-
     gender = st.selectbox(
         "⚧ Gender",
-        ["Male", "Female", "Other"],
-        index=0
+        gender_options,
+        index=gender_idx
     )
 
 with col4:
-
     activity_level = st.selectbox(
         "🏃 Activity Level",
-        [
-            "Low",
-            "Moderate",
-            "High"
-        ]
+        activity_options,
+        index=activity_idx
     )
 
 # ---------------------------------
@@ -231,21 +216,19 @@ with col4:
 col5, col6 = st.columns(2)
 
 with col5:
-
     height = st.number_input(
         "📏 Height (cm)",
         min_value=50,
         max_value=250,
-        value=profile.get("height", 170)
+        value=int(profile.get("height", 170))
     )
 
 with col6:
-
     weight = st.number_input(
         "⚖️ Weight (kg)",
         min_value=20,
         max_value=300,
-        value=profile.get("weight", 70)
+        value=int(profile.get("weight", 70))
     )
 
 # ---------------------------------
@@ -254,23 +237,14 @@ with col6:
 
 goal = st.selectbox(
     "🎯 Fitness Goal",
-    [
-        "Weight Loss",
-        "Muscle Gain",
-        "Maintenance",
-        "General Fitness"
-    ]
+    goal_options,
+    index=goal_idx
 )
 
 diet_preference = st.selectbox(
     "🥗 Dietary Preference",
-    [
-        "None",
-        "Vegetarian",
-        "Vegan",
-        "Non-Vegetarian",
-        "Eggitarian"
-    ]
+    diet_options,
+    index=diet_idx
 )
 
 st.markdown("</div>", unsafe_allow_html=True)
@@ -282,7 +256,6 @@ st.markdown("</div>", unsafe_allow_html=True)
 if st.button("💾 Save Profile"):
 
     profile_data = {
-
         "name": name,
         "age": age,
         "gender": gender,
@@ -293,6 +266,8 @@ if st.button("💾 Save Profile"):
         "diet_preference": diet_preference
     }
 
-    save_profile(profile_data)
+    # Save to your structured user directory: data/users/{username}/profile.json
+    save_profile(username, profile_data)
 
     st.success("Profile saved successfully!")
+    st.rerun()
