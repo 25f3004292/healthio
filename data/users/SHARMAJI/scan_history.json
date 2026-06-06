@@ -6,5 +6,25 @@
         "bmi": 24.22,
         "category": "Normal Weight",
         "timestamp": "2026-06-06 02:07:58"
+    },
+    {
+        "type": "Food Scan",
+        "food_name": "Chicken Curry with Basmati Rice and Naan",
+        "calories": 1050,
+        "protein": 50,
+        "carbs": 135,
+        "fat": 45,
+        "result": "{\n \"food_name\": \"Chicken Curry with Basmati Rice and Naan\",\n \"calories\": 1050,\n \"protein\": 50,\n \"carbs\": 135,\n \"fat\": 45,\n \"advice\": \"This is a calorie-dense meal with a good balance of protein, carbs, and fats. For general fitness with moderate activity, consider moderating portion sizes, especially of the naan and rice, to align with your daily caloric goals. You could enjoy half the naan or rice, and pair it with a side salad for added fiber and nutrients without excessive calories. Enjoy in moderation as part of a balanced diet.\"\n}",
+        "timestamp": "2026-06-06 16:10:08"
+    },
+    {
+        "type": "Food Scan",
+        "food_name": "No food detected",
+        "calories": 0,
+        "protein": 0,
+        "carbs": 0,
+        "fat": 0,
+        "result": "{\"food_name\": \"No food detected\", \"calories\": 0, \"protein\": 0, \"carbs\": 0, \"fat\": 0, \"advice\": \"No food was detected in the image. Please upload an image containing food for analysis.\"}",
+        "timestamp": "2026-06-06 16:11:21"
     }
 ]

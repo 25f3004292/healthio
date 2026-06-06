@@ -11,6 +11,16 @@ from datetime import datetime
 
 # CRITICAL FIX: Explicitly pull load_history from utils.history_utils
 from utils.history_utils import load_history
+from utils.nutrition_utils import (
+    get_today_nutrition,
+    add_nutrition
+)
+
+import plotly.graph_objects as go
+
+username = st.session_state["username"]
+today_calories, today_protein = get_today_nutrition(username)
+st.write(f"Welcome back, **{username}**! Here's your personalized health overview.")
 # ---------------------------------
 # PAGE CONFIG
 # ---------------------------------
@@ -84,6 +94,77 @@ st.title("📊 AI Health Dashboard")
 st.write(f"Welcome back, **{username}**! Here's your personalized health overview.")
 
 # ---------------------------------
+# DAILY NUTRITION TRACKER
+# ---------------------------------
+
+st.subheader("🎯 Daily Nutrition")
+
+daily_calorie_goal = 2200
+daily_protein_goal = 140
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    calorie_remaining = max(
+        daily_calorie_goal - today_calories,
+        0
+    )
+
+    fig = go.Figure(
+        data=[
+            go.Pie(
+                labels=["Consumed", "Remaining"],
+                values=[
+                    today_calories,
+                    calorie_remaining
+                ],
+                hole=0.7
+            )
+        ]
+    )
+
+    fig.update_layout(
+        title=f"🔥 Calories ({today_calories}/{daily_calorie_goal})",
+        height=300
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+with col2:
+
+    protein_remaining = max(
+        daily_protein_goal - today_protein,
+        0
+    )
+
+    fig = go.Figure(
+        data=[
+            go.Pie(
+                labels=["Consumed", "Remaining"],
+                values=[
+                    today_protein,
+                    protein_remaining
+                ],
+                hole=0.7
+            )
+        ]
+    )
+
+    fig.update_layout(
+        title=f"💪 Protein ({today_protein}/{daily_protein_goal}g)",
+        height=300
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+# ---------------------------------
 # FILTER DATA
 # ---------------------------------
 bmi_records = [item for item in history if item.get("type") == "BMI"]
@@ -118,7 +199,39 @@ health_score += min(len(skin_records) * 5, 30)
 
 if health_score > 100:
     health_score = 100
+st.subheader("➕ Add Food Manually")
 
+with st.form("manual_food_form"):
+
+    calories = st.number_input(
+        "Calories",
+        min_value=0,
+        value=0
+    )
+
+    protein = st.number_input(
+        "Protein (g)",
+        min_value=0,
+        value=0
+    )
+
+    submitted = st.form_submit_button(
+        "Add Entry"
+    )
+
+    if submitted:
+
+        add_nutrition(
+            username,
+            calories,
+            protein
+        )
+
+        st.success(
+            f"Added {calories} kcal and {protein}g protein."
+        )
+
+        st.rerun()
 # ---------------------------------
 # LATEST MEAL PLAN DISPLAY
 # ---------------------------------

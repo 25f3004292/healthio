@@ -1,4 +1,5 @@
 import streamlit as st
+
 # Auth Gate for sub-pages
 if "username" not in st.session_state or not st.session_state["username"]:
     st.warning("Please log in on the main page first!")
@@ -9,10 +10,11 @@ from google import genai
 import os
 import json
 from dotenv import load_dotenv
-# Explicitly grab user-scoped data engines
 from utils.history_utils import load_history, save_history_item
 from ai.context import load_profile
-import datetime
+from datetime import datetime
+from utils.nutrition_utils import add_nutrition
+
 # -------------------------
 # PAGE CONFIG
 # -------------------------
@@ -30,8 +32,6 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* MAIN */
-
 .main {
     background: linear-gradient(to bottom right, #0f172a, #111827);
     color: white;
@@ -42,8 +42,6 @@ st.markdown("""
     padding-bottom: 2rem;
     max-width: 1300px;
 }
-
-/* HERO */
 
 .hero-box {
     background: linear-gradient(135deg, #1e293b, #111827);
@@ -66,8 +64,6 @@ st.markdown("""
     line-height: 1.7;
 }
 
-/* GLASS CARD */
-
 .glass-card {
     background: rgba(255,255,255,0.04);
     backdrop-filter: blur(12px);
@@ -77,16 +73,12 @@ st.markdown("""
     margin-bottom: 20px;
 }
 
-/* SECTION TITLES */
-
 .section-title {
     font-size: 28px;
     font-weight: 800;
     margin-bottom: 18px;
     color: white;
 }
-
-/* BUTTON */
 
 .stButton > button {
     width: 100%;
@@ -105,8 +97,6 @@ st.markdown("""
     background: linear-gradient(90deg, #ea580c, #c2410c);
 }
 
-/* FILE UPLOADER */
-
 [data-testid="stFileUploader"] {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.08);
@@ -114,37 +104,20 @@ st.markdown("""
     padding: 18px;
 }
 
-/* INFO BOX */
-
-.stInfo {
-    border-radius: 14px;
-}
-
-/* SUCCESS */
-
-.stSuccess {
-    border-radius: 14px;
-}
-
-/* IMAGE */
-
-img {
-    border-radius: 18px;
-}
+.stInfo { border-radius: 14px; }
+.stSuccess { border-radius: 14px; }
+img { border-radius: 18px; }
 
 </style>
 """, unsafe_allow_html=True)
 
 # -------------------------
-# LOAD ENV VARIABLES
+# LOAD ENV + PROFILE
 # -------------------------
 
 load_dotenv()
 
-# Grab the active user session context
 username = st.session_state["username"]
-
-# Load profile data safely using your new backend file handler
 profile = load_profile(username)
 
 # -------------------------
@@ -161,163 +134,154 @@ client = genai.Client(
 
 st.markdown("""
 <div class="hero-box">
-
-<div class="hero-title">
-🍎 AI Food Scanner
-</div>
-
+<div class="hero-title">🍎 AI Food Scanner</div>
 <div class="hero-subtitle">
 Upload your meal image and receive AI-powered nutrition analysis,
 calorie estimation, macro breakdown, and personalized health advice
 based on your fitness goals.
 </div>
-
 </div>
 """, unsafe_allow_html=True)
 
 # -------------------------
-# SHOW PROFILE INFO
+# PROFILE INFO BANNER
 # -------------------------
 
 if profile and profile.get('name'):
     st.info(
-        f"""
-        👤 Personalized for: **{profile.get('name')}** 🎯 Goal: **{profile.get('goal', 'General Fitness')}** 🏃 Activity Level: **{profile.get('activity_level', 'Moderate')}**
-        """
+        f"👤 Personalized for: **{profile.get('name')}** "
+        f"🎯 Goal: **{profile.get('goal', 'General Fitness')}** "
+        f"🏃 Activity Level: **{profile.get('activity_level', 'Moderate')}**"
     )
 else:
     st.warning("⚠️ Profile metrics not configured yet. Go to the Profile page to sync personalized AI recommendations.")
 
 # -------------------------
-# MAIN LAYOUT
+# UPLOAD + PREVIEW LAYOUT
 # -------------------------
 
 col1, col2 = st.columns([1, 1])
 
-# -------------------------
-# LEFT SECTION
-# -------------------------
-
 with col1:
-
-    st.markdown(
-        '<div class="section-title">📤 Upload Food Image</div>',
-        unsafe_allow_html=True
-    )
-
+    st.markdown('<div class="section-title">📤 Upload Food Image</div>', unsafe_allow_html=True)
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-
-    uploaded_file = st.file_uploader(
-        "Upload Food Image",
-        type=["jpg", "jpeg", "png"]
-    )
-
+    uploaded_file = st.file_uploader("Upload Food Image", type=["jpg", "jpeg", "png"])
     st.markdown('</div>', unsafe_allow_html=True)
-
-# -------------------------
-# RIGHT SECTION
-# -------------------------
 
 with col2:
-
-    st.markdown(
-        '<div class="section-title">🖼️ Preview</div>',
-        unsafe_allow_html=True
-    )
-
+    st.markdown('<div class="section-title">🖼️ Preview</div>', unsafe_allow_html=True)
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-
     if uploaded_file is not None:
-
         image = Image.open(uploaded_file)
-
-        st.image(
-            image,
-            caption="Uploaded Food Image",
-            use_container_width=True
-        )
-
+        st.image(image, caption="Uploaded Food Image", use_container_width=True)
     else:
-
         st.info("Upload a food image to preview it here.")
-
     st.markdown('</div>', unsafe_allow_html=True)
 
 # -------------------------
-# PROCESS IMAGE
+# ANALYZE BUTTON + RESULTS
 # -------------------------
 
 if uploaded_file is not None:
 
     image = Image.open(uploaded_file)
 
-    # Analyze button
     if st.button("🚀 Analyze Food"):
 
         with st.spinner("AI is analyzing your meal..."):
 
-            # -------------------------
-            # PERSONALIZED PROMPT
-            # -------------------------
-
             prompt = f"""
-            Analyze this food image carefully.
+            Analyze this food image.
 
-            
+            Return ONLY valid JSON with no markdown, no explanations, just the JSON object:
 
-            Estimate:
-            - food items
-            - calories
-            - protein
-            - carbs
-            - fats
+            {{
+             "food_name": "",
+             "calories": 0,
+             "protein": 0,
+             "carbs": 0,
+             "fat": 0,
+             "advice": ""
+            }}
 
-            User Profile:
-            Name: {profile.get('name', 'User')}
-            Age: {profile.get('age', 'Unknown')}
-            Gender: {profile.get('gender', 'Unknown')}
-            Goal: {profile.get('goal', 'General Fitness')}
+            User Goal: {profile.get('goal', 'General Fitness')}
+            User Age: {profile.get('age', 'Unknown')}
+            User Gender: {profile.get('gender', 'Unknown')}
             Activity Level: {profile.get('activity_level', 'Moderate')}
-
-            
-            Keep the response clean and well formatted.
             """
-
-            # -------------------------
-            # GEMINI RESPONSE
-            # -------------------------
 
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
-                contents=[
-                    image,
-                    prompt
-                ]
+                contents=[image, prompt]
             )
 
-            # -------------------------
-            # DISPLAY RESULT
-            # -------------------------
+        # -------------------------
+        # DISPLAY RESULTS
+        # -------------------------
 
-            st.markdown(
-                '<div class="section-title">📊 AI Nutrition Analysis</div>',
-                unsafe_allow_html=True
-            )
+        st.markdown('<div class="section-title">📊 AI Nutrition Analysis</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
-            st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+        try:
+            raw_text = response.text.strip()
 
-            st.write(response.text)
+            # Strip markdown code fences if Gemini wraps in them
+            if raw_text.startswith("```json"):
+                raw_text = raw_text.replace("```json", "").replace("```", "").strip()
+            elif raw_text.startswith("```"):
+                raw_text = raw_text.replace("```", "").strip()
 
-            st.markdown('</div>', unsafe_allow_html=True)
+            result = json.loads(raw_text)
 
-            # -------------------------
-            # USER-SCOPED SAVE HISTORY
-            # -------------------------
+            food_name = result.get("food_name", "Unknown Food")
+            calories  = int(result.get("calories", 0))
+            protein   = int(result.get("protein", 0))
+            carbs     = int(result.get("carbs", 0))
+            fat       = int(result.get("fat", 0))
+            advice    = result.get("advice", "")
+
+            # Metric cards
+            c1, c2, c3, c4 = st.columns(4)
+            with c1: st.metric("🔥 Calories", calories)
+            with c2: st.metric("💪 Protein",  f"{protein} g")
+            with c3: st.metric("🥖 Carbs",    f"{carbs} g")
+            with c4: st.metric("🧈 Fat",      f"{fat} g")
+
+            st.markdown("---")
+            st.subheader("🍽 Food Detected")
+            st.write(food_name)
+
+            if advice:
+                st.info(advice)
+
+            # Save to nutrition tracker and history
+            add_nutrition(username, calories, protein)
 
             save_history_item(username, {
-                "type": "Food Scan",
-                "result": response.text,
+                "type":      "Food Scan",
+                "food_name": food_name,
+                "calories":  calories,
+                "protein":   protein,
+                "carbs":     carbs,
+                "fat":       fat,
+                "result":    raw_text,
                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             })
 
-            st.success("Food analysis completed successfully!")
+            st.success("Food analysis completed and added to today's nutrition!")
+
+        except Exception as e:
+
+            # Fallback: show raw text if JSON parsing fails
+            st.write(response.text)
+
+            save_history_item(username, {
+                "type":      "Food Scan",
+                "result":    response.text,
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            })
+
+            st.warning("Nutrition values could not be extracted automatically.")
+            st.caption(f"Debug: {e}")
+
+        st.markdown('</div>', unsafe_allow_html=True)
