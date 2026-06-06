@@ -1,0 +1,10 @@
+{
+    "name": "VYOM",
+    "age": 18,
+    "gender": "Male",
+    "height": 176,
+    "weight": 59,
+    "goal": "Muscle Gain",
+    "activity_level": "Moderate",
+    "diet_preference": "Vegetarian"
+}
