@@ -182,56 +182,68 @@ latest_skin = skin_records[-1] if skin_records else None
 # HEALTH SCORE CALCULATION
 # ---------------------------------
 health_score = 0
+score_breakdown = {}
 
+# --- BMI: Gradient scoring (max 30 pts) ---
 if latest_bmi:
-    bmi_value = latest_bmi.get("bmi", 0)
     try:
-        bmi_value = float(bmi_value)
+        bmi_value = float(latest_bmi.get("bmi", 0))
         if 18.5 <= bmi_value <= 24.9:
-            health_score += 40
+            bmi_score = 30
+        elif 17.0 <= bmi_value < 18.5 or 25.0 < bmi_value <= 27.5:
+            bmi_score = 20
+        elif 15.0 <= bmi_value < 17.0 or 27.5 < bmi_value <= 30.0:
+            bmi_score = 10
         else:
-            health_score += 20
-    except ValueError:
-        health_score += 20
+            bmi_score = 5
+    except (ValueError, TypeError):
+        bmi_score = 0
+    health_score += bmi_score
+    score_breakdown["BMI"] = bmi_score
 
-health_score += min(len(food_records) * 5, 30)
-health_score += min(len(skin_records) * 5, 30)
+# --- Calorie Goal Adherence (max 25 pts) ---
+calorie_score = 0
+if today_calories > 0:
+    calorie_ratio = today_calories / daily_calorie_goal
+    if 0.85 <= calorie_ratio <= 1.10:
+        calorie_score = 25      # Hit the goal
+    elif 0.70 <= calorie_ratio < 0.85:
+        calorie_score = 16      # Slightly under
+    elif 1.10 < calorie_ratio <= 1.25:
+        calorie_score = 12      # Slightly over
+    elif calorie_ratio > 1.25:
+        calorie_score = 5       # Significantly over
+    else:
+        calorie_score = 3       # Very low intake
+health_score += calorie_score
+score_breakdown["Calorie Goal"] = calorie_score
 
-if health_score > 100:
-    health_score = 100
-st.subheader("➕ Add Food Manually")
+# --- Protein Goal Adherence (max 20 pts) ---
+protein_score = 0
+if today_protein > 0:
+    protein_ratio = today_protein / daily_protein_goal
+    if protein_ratio >= 0.90:
+        protein_score = 20      # Hit protein goal
+    elif protein_ratio >= 0.70:
+        protein_score = 13
+    elif protein_ratio >= 0.50:
+        protein_score = 7
+    else:
+        protein_score = 3
+health_score += protein_score
+score_breakdown["Protein Goal"] = protein_score
 
-with st.form("manual_food_form"):
+# --- Skin Scan Engagement (max 10 pts) ---
+skin_score = min(len(skin_records) * 2, 10)
+health_score += skin_score
+score_breakdown["Skin Scans"] = skin_score
 
-    calories = st.number_input(
-        "Calories",
-        min_value=0,
-        value=0
-    )
+# --- Meal Planning Engagement (max 15 pts) ---
+meal_score = min(len(meal_history) * 5, 15)
+health_score += meal_score
+score_breakdown["Meal Plans"] = meal_score
 
-    protein = st.number_input(
-        "Protein (g)",
-        min_value=0,
-        value=0
-    )
-
-    submitted = st.form_submit_button(
-        "Add Entry"
-    )
-
-    if submitted:
-
-        add_nutrition(
-            username,
-            calories,
-            protein
-        )
-
-        st.success(
-            f"Added {calories} kcal and {protein}g protein."
-        )
-
-        st.rerun()
+health_score = min(health_score, 100)
 # ---------------------------------
 # LATEST MEAL PLAN DISPLAY
 # ---------------------------------
@@ -295,15 +307,18 @@ with col5:
 st.subheader("🏆 Health Score")
 
 st.progress(health_score / 100)
-adjusted_score = health_score + (len(meal_history) * 5)
+st.metric("Overall Score", f"{health_score}/100")
 
-if adjusted_score >= 80:
-    st.success("Excellent health activity!")
-elif adjusted_score >= 50:
+with st.expander("📊 Score Breakdown"):
+    for category, pts in score_breakdown.items():
+        st.write(f"**{category}**: {pts} pts")
+
+if health_score >= 80:
+    st.success("Excellent health activity! You're on track.")
+elif health_score >= 50:
     st.warning("Good progress. Keep going!")
 else:
-    st.error("Start using the app more consistently for more data.")
-
+    st.error("Log your meals and track nutrition consistently for a better score.")
 # ---------------------------------
 # LATEST BMI
 # ---------------------------------
