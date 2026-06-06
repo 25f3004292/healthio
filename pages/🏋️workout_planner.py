@@ -31,6 +31,10 @@ st.set_page_config(
     layout="wide"
 )
 
+# ---------------- USERNAME ----------------
+
+username = st.session_state["username"]
+
 # ---------------- CUSTOM UI ----------------
 
 st.markdown("""
@@ -147,8 +151,6 @@ st.markdown("""
 
 # ---------------- STATS ----------------
 
-# (Note: This now automatically uses st.session_state["username"] internally 
-# because of the fix we applied to progress_utils.py earlier!)
 stats = load_stats()
 
 # ---------------- HERO ----------------
@@ -176,7 +178,7 @@ m1, m2 = st.columns(2)
 with m1:
     st.metric(
         "🔥 Workout Streak",
-        stats["streak"]
+        stats.get("streak", 0)
     )
 
 with m2:
@@ -268,7 +270,8 @@ if st.button("✨ Generate AI Workout"):
         level,
         location,
         duration,
-        rest
+        rest,
+        username=username  # pass username for user-scoped stats
     )
 
     # RESET STATES
