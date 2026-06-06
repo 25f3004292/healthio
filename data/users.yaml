@@ -4,6 +4,9 @@ cookie:
   name: healthio_auth
 credentials:
   usernames:
+    AARYA:
+      name: AARYA AJAY SINGH
+      password: $2b$12$iZp5Shue./e6VP07twoHEeWz38ZsB0ur2fVKgjzXT6mNI9KQm/wAu
     Aarya_FIT:
       name: Aarya
       password: $2b$12$JWsoV1Kqki2ptQt2YKSjp..5RJa2.h7gtKtlKlSfI5Jt2X2GK2l0G
