@@ -467,7 +467,7 @@ st.markdown('<div class="section-label">Configuration</div>', unsafe_allow_html=
 st.markdown('<div class="section-heading">⚙️ Workout Preferences</div>', unsafe_allow_html=True)
 
 with st.container():
-    st.markdown('<div class="panel">', unsafe_allow_html=True)
+    
     c1, c2, c3 = st.columns(3)
     with c1:
         goal     = st.selectbox("🎯 Goal",       ["Fat Loss", "Muscle Gain", "Fitness"])

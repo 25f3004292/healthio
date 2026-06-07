@@ -162,12 +162,29 @@ meal plans, recovery suggestions, and recommendations.
 # PROFILE SECTION
 # ---------------------------------
 
+
+
+
+
+bio = st.text_area(
+    "✍️ BIO",
+    value=profile.get("bio", ""),
+    placeholder="Tell us a little about yourself — your fitness journey, goals, or motivation...",
+    height=120
+)
+
+st.markdown("</div>", unsafe_allow_html=True)
+
+# ---------------------------------
+# FITNESS DETAILS SECTION
+# ---------------------------------
+
 st.markdown(
-    '<div class="section-title">📝 Bio</div>',
+    '<div class="section-title">💪 Fitness Details</div>',
     unsafe_allow_html=True
 )
 
-st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+
 
 # ---------------------------------
 # ROW 1
@@ -263,11 +280,14 @@ if st.button("💾 Save Profile"):
         "weight": weight,
         "goal": goal,
         "activity_level": activity_level,
-        "diet_preference": diet_preference
+        "diet_preference": diet_preference,
+        "bio": bio
     }
+
+    
 
     # Save to your structured user directory: data/users/{username}/profile.json
     save_profile(username, profile_data)
 
-    st.success("Profile saved successfully!")
-    st.rerun()
+    st.success("✅ Changes saved successfully!")
+    

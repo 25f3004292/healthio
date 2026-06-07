@@ -8,7 +8,7 @@ client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
 )
 
-def generate_meal_plan(goal, diet_type, budget, meals, profile):
+def generate_meal_plan(goal, diet_type, budget, meals, profile, extra_instructions=""):
 
     prompt = f"""
     Create a personalized Indian meal plan.
@@ -37,7 +37,8 @@ def generate_meal_plan(goal, diet_type, budget, meals, profile):
     - Avoid long paragraphs, use bullet 
     - dont give any fitness advice or health advice only meal plan
     - dont give user profile summary or meal plan summary, only meal plan
-    -dont give any tips or suggestions, only meal plan
+    - dont give any tips or suggestions, only meal plan
+    {f"Special instructions from the user (must follow these): {extra_instructions}" if extra_instructions.strip() else ""}
     """
 
     try:
@@ -52,5 +53,3 @@ def generate_meal_plan(goal, diet_type, budget, meals, profile):
     except Exception as e:
 
         return f"Error: {e}"
-
-
