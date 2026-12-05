@@ -40,7 +40,34 @@ def init_users_file():
 def load_config():
     init_users_file()
     with open(USERS_FILE, "r") as f:
-        return yaml.load(f, Loader=SafeLoader)
+        config = yaml.load(f, Loader=SafeLoader)
+    _ensure_demo_user(config)
+    return config
+
+
+def _hash_password(password):
+    try:
+        return stauth.Hasher.hash(password)
+    except AttributeError:
+        return stauth.Hasher([password]).generate()[0]
+
+
+def _ensure_demo_user(config):
+    """
+    Recreate the demo account from DEMO_USERNAME / DEMO_PASSWORD (env or
+    Streamlit secrets) if it is missing - hosted storage resets on restart,
+    so reviewers can always log in.
+    """
+    demo_user = os.getenv("DEMO_USERNAME")
+    demo_pass = os.getenv("DEMO_PASSWORD")
+    if not demo_user or not demo_pass:
+        return
+    users = config["credentials"]["usernames"]
+    if demo_user in users:
+        return
+    users[demo_user] = {"name": "Demo User", "password": _hash_password(demo_pass)}
+    save_config(config)
+    os.makedirs(f"data/users/{demo_user}", exist_ok=True)
 
 # -------------------------
 # SAVE CONFIG
@@ -66,12 +93,7 @@ def register_user(username, name, password):
     if username.lower() in {u.lower() for u in config["credentials"]["usernames"]}:
         return False, "Username already exists."
 
-    # Modern, safe way to hash a single password string
-    try:
-        hashed_password = stauth.Hasher.hash(password)
-    except AttributeError:
-        # Fallback for slightly older versions
-        hashed_password = stauth.Hasher([password]).generate()[0]
+    hashed_password = _hash_password(password)
 
     # Add to config
     config["credentials"]["usernames"][username] = {

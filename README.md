@@ -6,6 +6,17 @@ Health.io is an AI-powered wellness app that puts a calorie tracker, a skin chec
 
 > Built for the **Claude Builder Club** submission. The AI layer runs on **Claude** (`claude-opus-5-5`) with vision, and can fall back to Gemini.
 
+### 🔗 Try it live
+
+**https://healthio-ai.streamlit.app**
+
+| Demo login | |
+|---|---|
+| Username | `test1234` |
+| Password | `itstest1234` |
+
+The first load can take about 30 seconds if the app has been asleep. You can also create your own account under **Sign Up**.
+
 ---
 
 ## ✨ Features
@@ -64,6 +75,8 @@ Open http://localhost:8501, create an account, fill in your **Profile**, and the
    ```toml
    ANTHROPIC_API_KEY = "sk-ant-..."
    HEALTHIO_COOKIE_KEY = "any-long-random-string"
+   DEMO_USERNAME = "test1234"      # optional: demo account recreated on every restart
+   DEMO_PASSWORD = "itstest1234"
    ```
 3. Deploy. The link works on phones too, and the scanners can use the phone camera directly.
 
