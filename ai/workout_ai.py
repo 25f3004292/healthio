@@ -1,21 +1,7 @@
-import os
-import ast
 import random
 
-from google import genai
-from dotenv import load_dotenv
-
+from ai.llm import extract_json, generate
 from utils.progress_utils import load_stats
-
-# ---------------- LOAD ENV ----------------
-
-load_dotenv()
-
-# ---------------- GEMINI CLIENT ----------------
-
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
 
 # ---------------- WORKOUT GENERATOR ----------------
 
@@ -46,7 +32,7 @@ def generate_workout(
     - Fitness Level: {stats.get("level", "Beginner")}
 
     IMPORTANT:
-    - Return ONLY a valid Python list
+    - Return ONLY a valid JSON array
     - Do NOT add markdown
     - Do NOT add explanations
     - Give ONLY exercise names
@@ -69,23 +55,9 @@ def generate_workout(
 
         # ---------------- AI RESPONSE ----------------
 
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
-
-        text = response.text.strip()
-
-        # ---------------- CLEAN RESPONSE ----------------
-
-        text = text.replace("```python", "")
-        text = text.replace("```json", "")
-        text = text.replace("```", "")
-        text = text.strip()
-
-        # ---------------- SAFE PARSING ----------------
-
-        workout = ast.literal_eval(text)
+        workout = extract_json(generate(prompt, max_tokens=1024))
+        if not isinstance(workout, list):
+            raise ValueError("Expected a list of exercises")
 
         # ---------------- DYNAMIC DURATION SYSTEM ----------------
 

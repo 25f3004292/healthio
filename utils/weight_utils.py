@@ -1,20 +1,28 @@
 import json
 import os
 
-FILE = "data/weight_history.json"
+import streamlit as st
+
+
+def _weight_file():
+    username = st.session_state.get("username") or "default"
+    os.makedirs(f"data/users/{username}", exist_ok=True)
+    return f"data/users/{username}/weight_history.json"
 
 
 def load_weight_history():
-    if not os.path.exists(FILE):
+    path = _weight_file()
+    if not os.path.exists(path):
         return []
-
-    with open(FILE, "r") as f:
-        return json.load(f)
+    try:
+        with open(path, "r") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return []
 
 
 def save_weight_entry(entry):
     history = load_weight_history()
     history.append(entry)
-
-    with open(FILE, "w") as f:
+    with open(_weight_file(), "w") as f:
         json.dump(history, f, indent=4)

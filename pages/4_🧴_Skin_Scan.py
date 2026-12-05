@@ -5,13 +5,10 @@ if "username" not in st.session_state or not st.session_state["username"]:
     st.stop()
 
 from PIL import Image
-from google import genai
-from dotenv import load_dotenv
+from ai.llm import AIError, generate, provider_label
 # Explicitly grab user-scoped data engines
 from utils.history_utils import load_history, save_history_item
 from ai.context import load_profile
-import os
-import json
 from datetime import datetime
 
 # -------------------------
@@ -136,12 +133,6 @@ img {
 </style>
 """, unsafe_allow_html=True)
 
-# -------------------------
-# LOAD ENV VARIABLES
-# -------------------------
-
-load_dotenv()
-
 # Grab the active user session context
 username = st.session_state["username"]
 
@@ -149,16 +140,10 @@ username = st.session_state["username"]
 profile = load_profile(username)
 
 # -------------------------
-# GEMINI CLIENT
-# -------------------------
-
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
-# -------------------------
 # HERO SECTION
 # -------------------------
+
+st.caption(f"AI engine: {provider_label()} · Your photo is sent to the AI provider for analysis and is not stored by Health.io.")
 
 st.markdown("""
 <div class="hero-box">
@@ -208,9 +193,13 @@ with col1:
 
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
-    uploaded_file = st.file_uploader(
+    source = st.radio("Image source", ["📁 Upload", "📷 Camera"], horizontal=True, label_visibility="collapsed")
+    if source == "📷 Camera":
+        uploaded_file = st.camera_input("Take a well-lit, front-facing selfie")
+    else:
+        uploaded_file = st.file_uploader(
         "Upload Face Image",
-        type=["jpg", "jpeg", "png"]
+        type=["jpg", "jpeg", "png", "webp"]
     )
 
     st.markdown('</div>', unsafe_allow_html=True)
@@ -235,7 +224,7 @@ with col2:
         st.image(
             image,
             caption="Uploaded Face Image",
-            use_container_width=True
+            width="stretch"
         )
 
     else:
@@ -257,50 +246,42 @@ if uploaded_file is not None:
         with st.spinner("AI is scanning your skin..."):
 
             prompt = f"""
-            Analyze this face image.
+            Look at this face photo and give a cosmetic, non-medical skin check.
 
-            Detect possible:
-            - acne
-            - pimples
-            - oily skin
-            - dryness
-            - dark circles
-            - pigmentation
-            - redness
+            Check for these common, everyday concerns only:
+            acne / pimples, oily skin, dryness, dark circles, pigmentation / uneven tone, redness.
+            If the photo is not a clear face, say so and ask for a well-lit, front-facing photo.
 
-            Then provide:
+            Format the answer in Markdown with exactly these sections:
 
-            1. Skin issues detected
-            2. Skincare tips
-            3. Home remedies
-            4. Product suggestions
+            ### 🔍 What I can see
+            Bullet list: concern — severity (mild / moderate / noticeable) — one-line reason.
+            Only list concerns you can actually see.
 
-            Rules:
-            - Use short bullet points
-            - Use simple English
-            - Keep answers concise
-            - Avoid long paragraphs
-            - give answer in 1 line
+            ### 🧴 Daily routine
+            A short AM and PM routine (cleanser, treatment, moisturiser, sunscreen) with
+            common, affordable ingredient types (e.g. niacinamide, salicylic acid) — no brand names required.
 
-            User Profile:
-            Name: {profile.get('name', 'User')}
-            Age: {profile.get('age', 'Unknown')}
-            Gender: {profile.get('gender', 'Unknown')}
-            Goal: {profile.get('goal', 'General Fitness')}
-            Activity Level: {profile.get('activity_level', 'Moderate')}
+            ### 🌿 Home remedies
+            2-4 simple, safe home remedies for the concerns found (e.g. cold compress for dark circles).
 
-            Give personalized nutrition advice based on the user's health goal.
+            ### 🥗 Lifestyle & nutrition
+            2-4 bullets on sleep, hydration and food, tailored to the goal: {profile.get('goal', 'General Fitness')}.
 
-            Keep the response clean and well formatted.
+            ### ⚠️ See a dermatologist if
+            1-2 bullets on warning signs relevant to what you saw.
+
+            Rules: simple English, short bullets, no long paragraphs, never name a disease as a diagnosis.
+
+            User profile: age {profile.get('age', 'Unknown')}, gender {profile.get('gender', 'Unknown')},
+            activity level {profile.get('activity_level', 'Moderate')}.
             """
 
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=[
-                    image,
-                    prompt
-                ]
-            )
+            try:
+                response_text = generate(prompt, image=image, max_tokens=2048)
+            except AIError as e:
+                st.error(f"⚠️ {e}")
+                st.stop()
 
             st.markdown(
                 '<div class="section-title">✨ AI Skin Analysis</div>',
@@ -309,7 +290,7 @@ if uploaded_file is not None:
 
             st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
-            st.write(response.text)
+            st.markdown(response_text)
 
             st.markdown('</div>', unsafe_allow_html=True)
 
@@ -318,8 +299,12 @@ if uploaded_file is not None:
             # -------------------------
             save_history_item(username, {
                 "type": "Skin Scan",
-                "result": response.text,
+                "result": response_text,
                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             })
 
             st.success("Skin analysis completed successfully!")
+            st.caption(
+                "Health.io gives cosmetic, general-wellness suggestions only. It is not a medical "
+                "diagnosis. Patch-test new products and see a dermatologist for anything persistent or painful."
+            )

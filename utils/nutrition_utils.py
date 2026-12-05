@@ -4,6 +4,7 @@ from datetime import datetime
 
 
 def nutrition_path(username):
+    os.makedirs(f"data/users/{username}", exist_ok=True)
     return f"data/users/{username}/nutrition.json"
 
 
@@ -14,8 +15,11 @@ def load_nutrition(username):
     if not os.path.exists(path):
         return {}
 
-    with open(path, "r") as f:
-        return json.load(f)
+    try:
+        with open(path, "r") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {}
 
 
 def save_nutrition(username, data):

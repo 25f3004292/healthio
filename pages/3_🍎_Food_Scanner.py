@@ -6,10 +6,7 @@ if "username" not in st.session_state or not st.session_state["username"]:
     st.stop()
 
 from PIL import Image
-from google import genai
-import os
-import json
-from dotenv import load_dotenv
+from ai.llm import AIError, extract_json, generate, provider_label
 from utils.history_utils import load_history, save_history_item
 from ai.context import load_profile
 from datetime import datetime
@@ -115,22 +112,14 @@ img { border-radius: 18px; }
 # LOAD ENV + PROFILE
 # -------------------------
 
-load_dotenv()
-
 username = st.session_state["username"]
 profile = load_profile(username)
 
 # -------------------------
-# GEMINI CLIENT
-# -------------------------
-
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
-# -------------------------
 # HERO SECTION
 # -------------------------
+
+st.caption(f"AI engine: {provider_label()}")
 
 st.markdown("""
 <div class="hero-box">
@@ -165,7 +154,11 @@ col1, col2 = st.columns([1, 1])
 with col1:
     st.markdown('<div class="section-title">📤 Upload Food Image</div>', unsafe_allow_html=True)
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-    uploaded_file = st.file_uploader("Upload Food Image", type=["jpg", "jpeg", "png"])
+    source = st.radio("Image source", ["📁 Upload", "📷 Camera"], horizontal=True, label_visibility="collapsed")
+    if source == "📷 Camera":
+        uploaded_file = st.camera_input("Take a photo of your meal")
+    else:
+        uploaded_file = st.file_uploader("Upload Food Image", type=["jpg", "jpeg", "png", "webp"])
     st.markdown('</div>', unsafe_allow_html=True)
 
 with col2:
@@ -173,7 +166,7 @@ with col2:
     st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     if uploaded_file is not None:
         image = Image.open(uploaded_file)
-        st.image(image, caption="Uploaded Food Image", use_container_width=True)
+        st.image(image, caption="Uploaded Food Image", width="stretch")
     else:
         st.info("Upload a food image to preview it here.")
     st.markdown('</div>', unsafe_allow_html=True)
@@ -191,17 +184,22 @@ if uploaded_file is not None:
         with st.spinner("AI is analyzing your meal..."):
 
             prompt = f"""
-            Analyze this food image.
+            Analyze this food image. Identify every item on the plate and estimate
+            the portion sizes you can see, then estimate the totals for the whole plate.
+            If the image does not contain food, set food_name to "No food detected"
+            and every number to 0.
 
             Return ONLY valid JSON with no markdown, no explanations, just the JSON object:
 
             {{
-             "food_name": "",
+             "food_name": "short name of the dish/items",
+             "portion": "estimated portion, e.g. 1 bowl (~250 g)",
              "calories": 0,
              "protein": 0,
              "carbs": 0,
              "fat": 0,
-             "advice": ""
+             "confidence": "low | medium | high",
+             "advice": "1-2 sentences tailored to the user's goal"
             }}
 
             User Goal: {profile.get('goal', 'General Fitness')}
@@ -210,10 +208,11 @@ if uploaded_file is not None:
             Activity Level: {profile.get('activity_level', 'Moderate')}
             """
 
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=[image, prompt]
-            )
+            try:
+                response_text = generate(prompt, image=image, max_tokens=1024)
+            except AIError as e:
+                st.error(f"⚠️ {e}")
+                st.stop()
 
         # -------------------------
         # DISPLAY RESULTS
@@ -223,22 +222,21 @@ if uploaded_file is not None:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
 
         try:
-            raw_text = response.text.strip()
+            raw_text = response_text
+            result = extract_json(raw_text)
 
-            # Strip markdown code fences if Gemini wraps in them
-            if raw_text.startswith("```json"):
-                raw_text = raw_text.replace("```json", "").replace("```", "").strip()
-            elif raw_text.startswith("```"):
-                raw_text = raw_text.replace("```", "").strip()
+            food_name  = result.get("food_name", "Unknown Food")
+            portion    = result.get("portion", "")
+            calories   = int(float(result.get("calories", 0) or 0))
+            protein    = int(float(result.get("protein", 0) or 0))
+            carbs      = int(float(result.get("carbs", 0) or 0))
+            fat        = int(float(result.get("fat", 0) or 0))
+            confidence = result.get("confidence", "")
+            advice     = result.get("advice", "")
 
-            result = json.loads(raw_text)
-
-            food_name = result.get("food_name", "Unknown Food")
-            calories  = int(result.get("calories", 0))
-            protein   = int(result.get("protein", 0))
-            carbs     = int(result.get("carbs", 0))
-            fat       = int(result.get("fat", 0))
-            advice    = result.get("advice", "")
+            if calories == 0 and "no food" in food_name.lower():
+                st.warning("No food detected in this image. Try a clearer photo of your meal.")
+                st.stop()
 
             # Metric cards
             c1, c2, c3, c4 = st.columns(4)
@@ -249,7 +247,9 @@ if uploaded_file is not None:
 
             st.markdown("---")
             st.subheader("🍽 Food Detected")
-            st.write(food_name)
+            st.write(food_name + (f" — {portion}" if portion else ""))
+            if confidence:
+                st.caption(f"Estimate confidence: {confidence}. Values are AI estimates from a photo, not lab measurements.")
 
             if advice:
                 st.info(advice)
@@ -273,15 +273,15 @@ if uploaded_file is not None:
         except Exception as e:
 
             # Fallback: show raw text if JSON parsing fails
-            st.write(response.text)
+            st.write(response_text)
 
             save_history_item(username, {
                 "type":      "Food Scan",
-                "result":    response.text,
+                "result":    response_text,
                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             })
 
             st.warning("Nutrition values could not be extracted automatically.")
-            st.caption(f"Debug: {e}")
+            st.caption(f"Details: {e}")
 
         st.markdown('</div>', unsafe_allow_html=True)

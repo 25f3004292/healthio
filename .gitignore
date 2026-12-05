@@ -1,0 +1,13 @@
+# secrets
+.env
+.streamlit/secrets.toml
+healthio/healthio/api
+
+# runtime user data (accounts, scans, chats)
+data/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/

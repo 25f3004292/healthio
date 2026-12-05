@@ -2,7 +2,11 @@ import streamlit as st
 import streamlit_authenticator as stauth
 import yaml
 import os
+import re
+import secrets
 from yaml.loader import SafeLoader
+
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,30}$")
 
 # -------------------------
 # USERS CONFIG FILE
@@ -23,7 +27,7 @@ def init_users_file():
             },
             "cookie": {
                 "name": "healthio_auth",
-                "key": "healthio_secret_key_change_this",
+                "key": os.getenv("HEALTHIO_COOKIE_KEY") or secrets.token_hex(32),
                 "expiry_days": 7
             }
         }
@@ -53,10 +57,13 @@ def register_user(username, name, password):
     Add a new user to users.yaml with a hashed password.
     Returns (True, "message") on success, (False, "error") on failure.
     """
+    if not USERNAME_RE.match(username):
+        return False, "Username must be 3-30 characters: letters, numbers or underscore."
+
     config = load_config()
 
-    # Check if username already exists
-    if username in config["credentials"]["usernames"]:
+    # Check if username already exists (case-insensitive, so folders never collide)
+    if username.lower() in {u.lower() for u in config["credentials"]["usernames"]}:
         return False, "Username already exists."
 
     # Modern, safe way to hash a single password string

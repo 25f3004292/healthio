@@ -1,0 +1,9 @@
+streamlit>=1.50
+streamlit-authenticator>=0.4.2
+anthropic
+google-genai
+python-dotenv
+PyYAML
+pillow
+plotly
+pandas

@@ -3,17 +3,28 @@ import os
 
 from datetime import datetime
 
-# ---------------- FILE PATHS ----------------
+import streamlit as st
 
-FILE = "data/workout_history.json"
-COMPLETED_FILE = "data/completed_workouts.json"
+# ---------------- FILE PATHS (per user) ----------------
+
+def _user_dir():
+    username = st.session_state.get("username") or "default"
+    path = f"data/users/{username}"
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def _history_file():
+    return f"{_user_dir()}/workout_history.json"
+
+
+def _completed_file():
+    return f"{_user_dir()}/completed_workouts.json"
 
 
 # ---------------- SAVE GENERATED WORKOUT ----------------
 
 def save_workout(workout, calories):
-
-    os.makedirs("data", exist_ok=True)
 
     data = {
         "time": str(datetime.now()),
@@ -22,23 +33,20 @@ def save_workout(workout, calories):
     }
 
     try:
-        with open(FILE, "r") as f:
+        with open(_history_file(), "r") as f:
             history = json.load(f)
     except:
         history = []
 
     history.append(data)
 
-    with open(FILE, "w") as f:
+    with open(_history_file(), "w") as f:
         json.dump(history, f, indent=4)
 
 
 # ---------------- SAVE COMPLETED WORKOUT ----------------
 
 def save_completed_workout(workout, calories, duration=0, goal="Workout"):
-
-    # Always ensure data/ folder exists before writing
-    os.makedirs("data", exist_ok=True)
 
     data = {
         "completed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -50,14 +58,14 @@ def save_completed_workout(workout, calories, duration=0, goal="Workout"):
     }
 
     try:
-        with open(COMPLETED_FILE, "r") as f:
+        with open(_completed_file(), "r") as f:
             history = json.load(f)
     except:
         history = []
 
     history.append(data)
 
-    with open(COMPLETED_FILE, "w") as f:
+    with open(_completed_file(), "w") as f:
         json.dump(history, f, indent=4)
 
 
@@ -65,11 +73,11 @@ def save_completed_workout(workout, calories, duration=0, goal="Workout"):
 
 def load_completed_workouts():
 
-    if not os.path.exists(COMPLETED_FILE):
+    if not os.path.exists(_completed_file()):
         return []
 
     try:
-        with open(COMPLETED_FILE, "r") as f:
+        with open(_completed_file(), "r") as f:
             return json.load(f)
     except:
         return []
@@ -85,9 +93,7 @@ def delete_completed_workout(index):
     if 0 <= index < len(workouts):
         workouts.pop(index)
 
-    os.makedirs("data", exist_ok=True)
-
-    with open(COMPLETED_FILE, "w") as f:
+    with open(_completed_file(), "w") as f:
         json.dump(workouts, f, indent=4)
 
 
@@ -95,7 +101,5 @@ def delete_completed_workout(index):
 
 def delete_all_completed_workouts():
 
-    os.makedirs("data", exist_ok=True)
-
-    with open(COMPLETED_FILE, "w") as f:
+    with open(_completed_file(), "w") as f:
         json.dump([], f, indent=4)

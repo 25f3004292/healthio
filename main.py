@@ -8,7 +8,7 @@ load_dotenv()
 # PAGE CONFIG
 # -------------------------
 st.set_page_config(
-    page_title="AI Health Assistant",
+    page_title="Health.io · AI Health Assistant",
     page_icon="💪",
     layout="wide"
 )
@@ -27,6 +27,7 @@ if "username" not in st.session_state or not st.session_state["username"]:
 # USER IS LOGGED IN FROM HERE
 # -------------------------
 from auth import logout, get_current_user
+st.caption("⚕️ Health.io offers general wellness guidance, not medical advice.")
 from utils.chat_memory import load_chat, save_chat
 from ai.chatbot import get_ai_response
 from ai.context import load_profile, load_history
@@ -41,6 +42,8 @@ with st.sidebar:
 
     st.title("💪 Health.io")
     st.write("Your personal AI health assistant for fitness, nutrition, skincare & more.")
+    from ai.llm import provider_label
+    st.caption(f"AI engine: {provider_label()}")
     st.divider()
     st.caption(f"Logged in as: **{username}**")
     st.divider()

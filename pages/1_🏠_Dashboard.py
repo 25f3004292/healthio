@@ -131,7 +131,7 @@ with col1:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 with col2:
@@ -161,7 +161,7 @@ with col2:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 # ---------------------------------

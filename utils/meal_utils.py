@@ -1,17 +1,16 @@
 import json
 import os
 
-MEAL_HISTORY_PATH = "data/meal_history.json"
+import streamlit as st
 
 
 def load_meal_history():
-
-    if not os.path.exists(MEAL_HISTORY_PATH):
+    username = st.session_state.get("username") or "default"
+    path = f"data/users/{username}/meal_history.json"
+    if not os.path.exists(path):
         return []
-
     try:
-        with open(MEAL_HISTORY_PATH, "r") as file:
+        with open(path, "r") as file:
             return json.load(file)
-
-    except:
+    except (json.JSONDecodeError, OSError):
         return []

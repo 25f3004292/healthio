@@ -1,21 +1,9 @@
-from google import genai
-import os
-from dotenv import load_dotenv
+from ai.llm import AIError, generate
 
-# Load env
-load_dotenv()
 
-# Gemini client
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
-# Generate AI response
 def get_ai_response(prompt):
-
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
-
-    return response.text
+    """Chat reply as markdown. Never raises: errors come back as a readable message."""
+    try:
+        return generate(prompt)
+    except AIError as e:
+        return f"⚠️ {e}"

@@ -1,12 +1,4 @@
-import os
-from google import genai
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+from ai.llm import AIError, generate
 
 def generate_meal_plan(goal, diet_type, budget, meals, profile, extra_instructions=""):
 
@@ -28,7 +20,7 @@ def generate_meal_plan(goal, diet_type, budget, meals, profile, extra_instructio
 
     Requirements:
     - Make the meal plan practical
-    = table with columns: Meal, Dish, Calories, Protein Sources,time of day
+    - table with columns: Meal, Dish, Calories, Protein Sources,time of day
     - Use Indian foods
     - Mention calories roughly
     - Mention protein sources
@@ -43,13 +35,8 @@ def generate_meal_plan(goal, diet_type, budget, meals, profile, extra_instructio
 
     try:
 
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
+        return generate(prompt)
 
-        return response.text
-
-    except Exception as e:
+    except AIError as e:
 
         return f"Error: {e}"
