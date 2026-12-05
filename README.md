@@ -35,7 +35,7 @@ All AI calls go through one module, [`ai/llm.py`](ai/llm.py):
 - **Swappable providers.** If `ANTHROPIC_API_KEY` is set, Claude is used. Otherwise the app falls back to `GEMINI_API_KEY`, so no page code changes either way.
 
 ```
-Streamlit UI (pages/*)  ──►  ai/  (prompts, meal_ai, workout_ai, chatbot)
+Streamlit UI (views/*)  ──►  ai/  (prompts, meal_ai, workout_ai, chatbot)
                                    │
                                    ▼
                               ai/llm.py ──► Claude (claude-opus-5-5) │ Gemini fallback
@@ -72,7 +72,7 @@ Open http://localhost:8501, create an account, fill in your **Profile**, and the
 ## 🗂️ Project structure
 
 ```
-main.py              Login gate + AI health chat
+main.py              Login gate + grouped sidebar navigation
 auth.py              Sign-up / login (hashed passwords, streamlit-authenticator)
 ai/llm.py            Provider layer: Claude / Gemini, vision, JSON extraction
 ai/prompts.py        Personalised chat prompt
@@ -80,7 +80,7 @@ ai/meal_ai.py        Meal plan generation
 ai/workout_ai.py     Workout generation + timing
 ai/context.py        Per-user profile & history
 utils/               Per-user storage: nutrition, workouts, streaks, scans, chat
-pages/               Dashboard, BMI, Food Scanner, Skin Scan, Meal Planner,
+views/               AI Assistant, Dashboard, BMI, Food Scanner, Skin Scan, Meal Planner,
                      Workout Planner, Analytics, History, Profile
 ```
 

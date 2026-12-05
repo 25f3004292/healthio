@@ -1,5 +1,4 @@
 import streamlit as st
-import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -18,117 +17,53 @@ st.set_page_config(
 # -------------------------
 if "username" not in st.session_state or not st.session_state["username"]:
     from auth import show_auth_page
+    st.navigation([st.Page(show_auth_page, title="Login", icon="🔐")], position="hidden")
     username = show_auth_page()
     if username:
         st.session_state["username"] = username
         st.rerun()
     st.stop()
+
 # -------------------------
 # USER IS LOGGED IN FROM HERE
 # -------------------------
 from auth import logout, get_current_user
-st.caption("⚕️ Health.io offers general wellness guidance, not medical advice.")
-from utils.chat_memory import load_chat, save_chat
-from ai.chatbot import get_ai_response
-from ai.context import load_profile, load_history
-from ai.prompts import build_health_prompt
+from ai.llm import provider_label
 
 username = get_current_user()
 
+pages = {
+    "": [
+        st.Page("views/0_assistant.py", title="AI Assistant", icon="💬", default=True),
+        st.Page("views/1_🏠_Dashboard.py", title="Dashboard", icon="🏠"),
+    ],
+    "Scan": [
+        st.Page("views/3_🍎_Food_Scanner.py", title="Food Scanner", icon="🍎"),
+        st.Page("views/4_🧴_Skin_Scan.py", title="Skin Scan", icon="🧴"),
+    ],
+    "Plan": [
+        st.Page("views/5_🍽️meal_planner.py", title="Meal Planner", icon="🍽️"),
+        st.Page("views/6_🏋️workout_planner.py", title="Workout Planner", icon="🏋️"),
+    ],
+    "Track": [
+        st.Page("views/7_📊workout_analytics.py", title="Workout Analytics", icon="📊"),
+        st.Page("views/2_💪_BMI.py", title="BMI Calculator", icon="⚖️"),
+        st.Page("views/8_📜_History.py", title="History", icon="📜"),
+        st.Page("views/9_👤_profile.py", title="Profile", icon="👤"),
+    ],
+}
+page = st.navigation(pages)
+
 # -------------------------
-# SIDEBAR
+# SIDEBAR (shown on every page)
 # -------------------------
 with st.sidebar:
-
     st.title("💪 Health.io")
     st.write("Your personal AI health assistant for fitness, nutrition, skincare & more.")
-    from ai.llm import provider_label
     st.caption(f"AI engine: {provider_label()}")
     st.divider()
     st.caption(f"Logged in as: **{username}**")
-    st.divider()
-
-    if st.button("🗑️ Clear Chat"):
-        st.session_state.messages = []
-        save_chat(username, [])
-        st.rerun()
-
     if st.button("🚪 Logout"):
         logout()
 
-# -------------------------
-# LOAD DATA (user-scoped)
-# -------------------------
-profile = load_profile(username)
-history = load_history(username)
-
-# -------------------------
-# TITLE
-# -------------------------
-st.title("💪 AI Health Assistant")
-
-# -------------------------
-# WELCOME
-# -------------------------
-if profile and profile.get("name"):
-    st.success(f"""
-        Welcome back, {profile.get('name')} 👋
-        Goal: {profile.get('goal', 'Not set yet')}
-    """)
-else:
-    st.warning("👋 Welcome! Please complete your profile to get personalized health advice.")
-
-# -------------------------
-# LOAD CHAT MEMORY (user-scoped)
-# -------------------------
-if "messages" not in st.session_state:
-    st.session_state.messages = load_chat(username)
-
-# -------------------------
-# DISPLAY CHAT
-# -------------------------
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-
-# -------------------------
-# CHAT INPUT
-# -------------------------
-user_input = st.chat_input("Ask anything about fitness, nutrition, skincare...")
-
-if user_input:
-
-    st.session_state.messages.append({"role": "user", "content": user_input})
-    save_chat(username, st.session_state.messages)
-
-    with st.chat_message("user"):
-        st.markdown(user_input)
-
-    final_prompt = build_health_prompt(user_input, profile, history)
-
-    with st.spinner("Thinking..."):
-        ai_response = get_ai_response(final_prompt)
-
-    st.session_state.messages.append({"role": "assistant", "content": ai_response})
-    save_chat(username, st.session_state.messages)
-
-    with st.chat_message("assistant"):
-        st.markdown(ai_response)
-
-# -------------------------
-# CHAT EXPORT
-# -------------------------
-st.divider()
-
-chat_text = ""
-for message in st.session_state.messages:
-    role = message["role"].upper()
-    content = message["content"]
-    chat_text += f"{role}:\n{content}\n\n"
-
-st.download_button(
-    label="📥 Download Chat",
-    data=chat_text,
-    file_name="health_chat.txt",
-    mime="text/plain"
-)
+page.run()
